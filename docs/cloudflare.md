@@ -13,7 +13,7 @@ its GitHub integration.
 | Build output | `dist` |
 | D1 binding | `DB` |
 | D1 database | `vesorafood` |
-| D1 ID | `replace with the actual D1 UUID` |
+| D1 ID | `d5b17030-58a8-4c0b-aabc-07b0cb055bdb` |
 | R2 binding | `BUCKET` |
 | R2 bucket | `vesorafood` |
 | Server signing secret | `JWT_SECRET` |

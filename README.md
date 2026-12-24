@@ -1,6 +1,6 @@
 # VesoraFood
 
-Before deploying, set the Pages name, D1 name and UUID, and R2 bucket in wrangler.jsonc. The zero UUID is for local development only. See [Cloudflare setup](docs/cloudflare.md).
+Cloudflare Pages project `vesorafood` uses branch `main`, build command `npm run build` and output directory `dist`. The D1 and R2 bindings are in `wrangler.jsonc`. Apply D1 migrations and set the encrypted production secret `JWT_SECRET` before serving traffic. See [Cloudflare setup](docs/cloudflare.md).
 
 ## Development
 
