@@ -117,6 +117,7 @@ const HeaderCustomizer = ({
   onLogoSizeChange,
 }: HeaderCustomizerProps) => {
   const presetColors = [
+    { name: "সাদা (ডিফল্ট)", bg: "#ffffff", text: "#111827" },
     { name: "স্লেট ডার্ক", bg: "#0f172a", text: "#ffffff" },
     { name: "ইন্ডিগো", bg: "#312e81", text: "#ffffff" },
     { name: "এমেরাল্ড", bg: "#064e3b", text: "#ffffff" },
@@ -240,9 +241,9 @@ const HeaderCustomizer = ({
         <div className="space-y-3">
           <h4 className="text-sm font-semibold">মূল হেডার</h4>
           <div className="grid sm:grid-cols-2 gap-4">
-            <ColorInput label="ব্যাকগ্রাউন্ড" value={headerBgColor} onChange={onHeaderBgChange} placeholder="#0f172a" />
-            <ColorInput label="টেক্সট" value={headerTextColor} onChange={onHeaderTextChange} placeholder="#ffffff" />
-            <ColorInput label="হোভার ব্যাকগ্রাউন্ড" value={hoverBgColor} onChange={onHoverBgChange} placeholder="খালি = white/10" />
+            <ColorInput label="ব্যাকগ্রাউন্ড" value={headerBgColor} onChange={onHeaderBgChange} placeholder="#ffffff" />
+            <ColorInput label="টেক্সট" value={headerTextColor} onChange={onHeaderTextChange} placeholder="#111827" />
+            <ColorInput label="হোভার ব্যাকগ্রাউন্ড" value={hoverBgColor} onChange={onHoverBgChange} placeholder="খালি = লেখার রঙের ৮%" />
           </div>
         </div>
 
@@ -252,7 +253,7 @@ const HeaderCustomizer = ({
         <div className="space-y-3">
           <h4 className="text-sm font-semibold">সার্চ বার</h4>
           <div className="grid sm:grid-cols-2 gap-4">
-            <ColorInput label="ব্যাকগ্রাউন্ড" value={searchBgColor} onChange={onSearchBgChange} placeholder="খালি = white/10" />
+            <ColorInput label="ব্যাকগ্রাউন্ড" value={searchBgColor} onChange={onSearchBgChange} placeholder="খালি = লেখার রঙের ৮%" />
             <ColorInput label="টেক্সট / প্লেসহোল্ডার" value={searchTextColor} onChange={onSearchTextChange} placeholder="খালি = white/50" />
           </div>
         </div>

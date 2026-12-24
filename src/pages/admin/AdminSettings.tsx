@@ -332,8 +332,8 @@ const defaultSettings: AllSettings = {
   newsletter_subtitle: "সেরা অফার ও নতুন প্রোডাক্টের আপডেট পান",
   copyright_text: "© 2024 সাজিব এন্টারপ্রাইজ। সর্বস্বত্ব সংরক্ষিত।",
   // Header Colors
-  header_bg_color: "#0f172a",
-  header_text_color: "#ffffff",
+  header_bg_color: "#ffffff",
+  header_text_color: "#111827",
   topbar_bg_color: "",
   topbar_text_color: "",
   topbar_gradient_from: "",
@@ -1244,8 +1244,8 @@ const AdminSettings = () => {
                   siteLogoUrl={settings.site_logo_url || ""}
                   siteLogoText={settings.site_logo_text || ""}
                   logoSize={settings.logo_size || "44"}
-                  onHeaderBgChange={(v) => setSettings({ ...settings, header_bg_color: v })}
-                  onHeaderTextChange={(v) => setSettings({ ...settings, header_text_color: v })}
+                  onHeaderBgChange={(v) => setSettings(prev => ({ ...prev, header_bg_color: v }))}
+                  onHeaderTextChange={(v) => setSettings(prev => ({ ...prev, header_text_color: v }))}
                   onTopbarBgChange={(v) => setSettings({ ...settings, topbar_bg_color: v })}
                   onTopbarTextChange={(v) => setSettings({ ...settings, topbar_text_color: v })}
                   onTopbarGradientFromChange={(v) => setSettings({ ...settings, topbar_gradient_from: v })}

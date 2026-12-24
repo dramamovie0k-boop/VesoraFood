@@ -78,8 +78,8 @@ const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSett
   const contactEmail = getSetting("footer_email", "support@gadgetbd.com");
   
   // Header colors from settings
-  const headerBgColor = getSetting("header_bg_color", "#0f172a");
-  const headerTextColor = getSetting("header_text_color", "#ffffff");
+  const headerBgColor = getSetting("header_bg_color", "#ffffff");
+  const headerTextColor = getSetting("header_text_color", "#111827");
   const topBarEnabled = getSetting("topbar_enabled", "1") !== "0";
   const topBarMessage = (getSetting(
     "topbar_messages",
@@ -100,7 +100,7 @@ const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSett
   const hotdealColor = getSetting("header_hotdeal_color", "");
   const logoSize = getSetting("logo_size", "44");
 
-  const hoverStyle = hoverBgColor || "rgba(255,255,255,0.1)";
+  const hoverStyle = hoverBgColor || "color-mix(in srgb, currentColor 8%, transparent)";
 
   // Header menu items (admin-managed). Falls back to sensible defaults.
   const headerMenuItems = useMemo(() => {
@@ -176,7 +176,7 @@ const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSett
         {/* Main Header */}
         <div 
           {...mobilePart('header')}
-          className="text-white lg:hidden"
+          className="lg:hidden"
           style={{ 
             backgroundColor: headerBgColor,
             color: headerTextColor 
@@ -190,7 +190,7 @@ const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSett
                   {...mobilePart('menu')}
                   onClick={event => { menuTriggerRef.current = event.currentTarget; setMenuDevice('mobile'); setMobileMenuOpen(!mobileMenuOpen); }}
                   aria-label="মেনু"
-                  className="h-10 w-10 rounded-xl border border-white/20 flex items-center justify-center transition-colors"
+                  className="h-10 w-10 rounded-xl border border-current/20 flex items-center justify-center transition-colors"
                   style={{ color: headerTextColor }}
                   onMouseEnter={(e) => e.currentTarget.style.backgroundColor = hoverStyle}
                   onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
@@ -201,7 +201,7 @@ const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSett
                   {...mobilePart('search')}
                   onClick={() => setIsMobileSearchOpen((v) => !v)}
                   aria-label="সার্চ"
-                  className="h-10 w-10 rounded-xl border border-white/20 flex items-center justify-center transition-colors"
+                  className="h-10 w-10 rounded-xl border border-current/20 flex items-center justify-center transition-colors"
                   onMouseEnter={(e) => e.currentTarget.style.backgroundColor = hoverStyle}
                   onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
@@ -219,7 +219,7 @@ const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSett
                   />
                 ) : (
                   <div 
-                    className="min-w-10 max-w-full px-1 truncate text-center h-10 leading-10 rounded-xl font-bold text-lg border border-white/20"
+                    className="min-w-10 max-w-full px-1 truncate text-center h-10 leading-10 rounded-xl font-bold text-lg border border-current/20"
                     style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}
                   >
                     {mobileCopy('logo',siteLogo)}
@@ -310,7 +310,7 @@ const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSett
 
                 {/* Account */}
                 <div className="relative group">
-                  <button {...mobilePart('account')} className="flex items-center gap-2 p-2 rounded-xl max-lg:h-10 max-lg:w-10 max-lg:justify-center max-lg:border max-lg:border-white/20 transition-colors" style={{ color: headerTextColor }}>
+                  <button {...mobilePart('account')} className="flex items-center gap-2 p-2 rounded-xl max-lg:h-10 max-lg:w-10 max-lg:justify-center max-lg:border max-lg:border-current/20 transition-colors" style={{ color: headerTextColor }}>
                     <User className="h-5 w-5 opacity-90" />
                     <div className="text-left hidden sm:block">
                       <p className="text-xs opacity-70">{language === 'bn' ? 'আমার' : 'My'}</p>
@@ -377,7 +377,7 @@ const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSett
                   {...mobilePart('cart')}
                   onClick={() => setIsDrawerOpen(true)}
                   aria-label={mobileCopy('cart','কার্ট')}
-                  className="relative p-2 rounded-xl max-lg:h-10 max-lg:w-10 max-lg:flex max-lg:items-center max-lg:justify-center lg:border-0 border border-white/20 transition-colors"
+                  className="relative p-2 rounded-xl max-lg:h-10 max-lg:w-10 max-lg:flex max-lg:items-center max-lg:justify-center lg:border-0 border border-current/20 transition-colors"
                   onMouseEnter={(e) => e.currentTarget.style.backgroundColor = hoverStyle}
                   onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
