@@ -41,7 +41,9 @@ const categoryColors: Record<string, string> = {
   "গেমিং": "from-indigo-500 to-purple-500",
 };
 
-const Header = () => {
+type HeaderSettings = (key: string, fallback?: string) => string;
+
+const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuTriggerRef = useRef<HTMLElement | null>(null);
@@ -58,7 +60,8 @@ const Header = () => {
   const { data: pages = [] } = usePages();
   const { isAdmin, isModerator } = useStaffAccess();
   const navigate = useNavigate();
-  const { getSetting } = useSiteSettings();
+  const { getSetting: savedSetting } = useSiteSettings();
+  const getSetting = previewSettings ?? savedSetting;
   const { t, language } = useLanguage();
   const customization = parseHeaderCustomization(getSetting('header_customization'));
   const mobilePart = (name: HeaderPart) => ({ 'data-header-device': 'mobile', 'data-header-part': name });
@@ -148,7 +151,7 @@ const Header = () => {
     <>
       <header className="sticky top-0 z-50 bg-background shadow-lg">
         <style>{headerCustomizationCss(customization)}</style>
-        <DesktopHeader onMenuOpen={trigger => { menuTriggerRef.current = trigger; setMenuDevice('desktop'); setMobileMenuOpen(true); }} />
+        <DesktopHeader getSetting={getSetting} onMenuOpen={trigger => { menuTriggerRef.current = trigger; setMenuDevice('desktop'); setMobileMenuOpen(true); }} />
         {/* Top Bar (single static message, toggleable from header settings) */}
         {(topBarEnabled || customization.mobile.topbar?.visible === true) && topBarMessage && (
           <div 
@@ -677,7 +680,7 @@ const Header = () => {
       <SearchPopover isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
       {/* Cart Drawer */}
-      <CartDrawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen} />
+      {!previewSettings && <CartDrawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen} />}
     </>
   );
 };

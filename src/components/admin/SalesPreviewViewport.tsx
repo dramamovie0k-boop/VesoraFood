@@ -2,13 +2,23 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 // A separate document makes media queries follow the preview, not the editor.
-export default function SalesPreviewViewport({ children, device = 'mobile' }: { children: ReactNode; device?: 'mobile' | 'desktop' }) {
+export default function SalesPreviewViewport({ children, device = 'mobile', fitHeader = false }: { children: ReactNode; device?: 'mobile' | 'desktop'; fitHeader?: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [mount, setMount] = useState<HTMLElement | null>(null);
   const [size, setSize] = useState({ width: 393, height: 800 });
+  const [headerHeight, setHeaderHeight] = useState(120);
   const width = device === 'mobile' ? 393 : 1280;
-  const scale = Math.min(1, size.width / width);
+  const scale = Math.min(1, Math.max(1, size.width - (fitHeader ? 2 : 0)) / width);
+
+  useEffect(() => {
+    if (!fitHeader || !mount) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setHeaderHeight(Math.max(1, Math.ceil(entry.contentRect.height)));
+    });
+    observer.observe(mount);
+    return () => observer.disconnect();
+  }, [mount, fitHeader]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -37,18 +47,23 @@ export default function SalesPreviewViewport({ children, device = 'mobile' }: { 
     return () => observer.disconnect();
   }, [mount]);
 
-  return <div ref={hostRef} className="h-full min-h-0 w-full overflow-hidden" aria-label="সেলস পেজ প্রিভিউ">
-    <div className="mx-auto overflow-hidden rounded-lg border border-border bg-background shadow-lg" style={{ width: width * scale, height: size.height }}>
+  return <div ref={hostRef} className={fitHeader ? "w-full overflow-hidden" : "h-full min-h-0 w-full overflow-hidden"} aria-label={fitHeader ? "হেডার প্রিভিউ" : "সেলস পেজ প্রিভিউ"}>
+    <div className="mx-auto overflow-hidden rounded-lg border border-border bg-background shadow-lg" style={{ width: width * scale + (fitHeader ? 2 : 0), height: fitHeader ? Math.ceil(headerHeight * scale) + 2 : size.height }}>
       <iframe
         ref={frameRef}
+        tabIndex={fitHeader ? -1 : undefined}
         title={device === 'mobile' ? 'মোবাইল লাইভ প্রিভিউ' : 'ডেস্কটপ লাইভ প্রিভিউ'}
         className="block origin-top-left border-0 bg-background"
-        style={{ width, height: size.height / scale, transform: `scale(${scale})` }}
+        style={{ width, height: fitHeader ? headerHeight : size.height / scale, pointerEvents: fitHeader ? "none" : undefined, transform: `scale(${scale})` }}
         srcDoc={'<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0"><div id="sales-preview-root"></div></body></html>'}
         onLoad={() => {
           const doc = frameRef.current?.contentDocument;
           if (!doc) return;
           doc.documentElement.className = document.documentElement.className;
+          if (fitHeader) {
+            doc.body.inert = true;
+            doc.body.style.overflow = 'hidden';
+          }
           setMount(doc.getElementById('sales-preview-root'));
         }}
       />

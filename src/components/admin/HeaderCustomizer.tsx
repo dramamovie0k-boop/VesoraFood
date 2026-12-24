@@ -4,9 +4,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import LogoUploader from "@/components/admin/LogoUploader";
-import { Search, ShoppingCart, Menu, User, ChevronDown } from "lucide-react";
-
-type MenuItem = { label_bn?: string; label_en?: string; url?: string; type?: string };
+import Header from "@/components/layout/Header";
+import SalesPreviewViewport from "./SalesPreviewViewport";
 
 interface HeaderCustomizerProps {
   headerBgColor: string;
@@ -25,12 +24,10 @@ interface HeaderCustomizerProps {
   hoverBgColor: string;
   hotdealColor: string;
   topbarEnabled: boolean;
-  topbarMessages?: string;
-  siteName?: string;
+  previewSettings: (key: string, fallback?: string) => string;
   siteLogoUrl?: string;
   siteLogoText?: string;
   logoSize?: string;
-  menuItems?: MenuItem[];
   onHeaderBgChange: (color: string) => void;
   onHeaderTextChange: (color: string) => void;
   onTopbarBgChange: (color: string) => void;
@@ -99,12 +96,10 @@ const HeaderCustomizer = ({
   hoverBgColor,
   hotdealColor,
   topbarEnabled,
-  topbarMessages,
-  siteName,
+  previewSettings,
   siteLogoUrl,
   siteLogoText,
   logoSize,
-  menuItems,
   onHeaderBgChange,
   onHeaderTextChange,
   onTopbarBgChange,
@@ -292,100 +287,16 @@ const HeaderCustomizer = ({
 
         <Separator />
 
-        {/* Real-time Preview */}
-        {(() => {
-          const message = (topbarMessages || "👉 অফার চলছে|🚚 ফ্রি ডেলিভারি|🏆 ১০০% অরিজিনাল")
-            .split(/\n|\|/).map(s => s.trim()).filter(Boolean)[0] || "";
-          const topbarStyle = {
-            backgroundColor: (topbarGradientFrom && topbarGradientTo) ? undefined : (topbarBgColor || "hsl(var(--primary))"),
-            backgroundImage: (topbarGradientFrom && topbarGradientTo)
-              ? `linear-gradient(${topbarGradientDirection || "to right"}, ${topbarGradientFrom}, ${topbarGradientTo})`
-              : undefined,
-            color: topbarTextColor || "#ffffff",
-          };
-          const renderTopBar = (height: string, fontSize: string) => (
-            topbarEnabled && message ? (
-              <div className={`${height} overflow-hidden flex items-center justify-center`} style={topbarStyle}>
-                <span className="font-medium text-center px-2 truncate" style={{ fontSize }}>{message}</span>
-              </div>
-            ) : null
-          );
-          const logoSizePx = Math.min(120, Math.max(24, Number(logoSize) || 44));
-          const renderLogo = (size: number) => (
-            siteLogoUrl ? (
-              <img src={siteLogoUrl} alt={siteName || "logo"} style={{ height: `${size}px` }} className="w-auto object-contain" />
-            ) : (
-              <span className="font-bold" style={{ fontSize: size * 0.55 }}>{siteName || siteLogoText || "লোগো"}</span>
-            )
-          );
-          return (
-            <div className="space-y-4">
-              <div>
-                <Label className="mb-2 block">লোগো ও সাধারণ রঙের নমুনা</Label>
-                <div className="rounded-lg overflow-hidden border">
-                  {renderTopBar("h-9", "13px")}
-                   <div className="h-16 flex items-center justify-between px-6 gap-4" style={{ backgroundColor: headerBgColor, color: headerTextColor }}>
-                     {renderLogo(logoSizePx)}
-                     <div className="flex items-center gap-5 text-sm">
-                       {(menuItems && menuItems.length > 0
-                         ? menuItems
-                         : [
-                             { label_bn: "হোম" },
-                             { label_bn: "শপ" },
-                             { type: "categories", label_bn: "ক্যাটেগরি" },
-                           ]
-                       ).map((it, i) => (
-                         <span key={i} className="inline-flex items-center gap-1">
-                           {it.label_bn || it.label_en}
-                           {it.type === "categories" && <ChevronDown className="h-3.5 w-3.5 opacity-80" />}
-                         </span>
-                       ))}
-                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button className="p-2 rounded-xl" style={{ color: headerTextColor }}>
-                        <Search className="h-5 w-5 opacity-90" />
-                      </button>
-                      <div className="flex items-center gap-2 p-2 rounded-xl" style={{ color: headerTextColor }}>
-                        <User className="h-5 w-5 opacity-90" />
-                        <div className="text-left leading-tight">
-                          <p className="text-[10px] opacity-70">আমার</p>
-                          <p className="text-xs font-medium">অ্যাকাউন্ট</p>
-                        </div>
-                      </div>
-                      <button className="relative p-2 rounded-lg" style={{ color: headerTextColor }}>
-                        <ShoppingCart className="h-5 w-5 opacity-90" />
-                        <span className="absolute top-0 right-0 min-w-[18px] h-[18px] text-[10px] font-bold rounded-full flex items-center justify-center px-1" style={{ backgroundColor: badgeBgColor || "hsl(var(--primary))", color: badgeTextColor || "#ffffff" }}>3</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <Label className="mb-2 block">মোবাইলের সাধারণ রঙের নমুনা</Label>
-                <div className="rounded-lg overflow-hidden border mx-auto" style={{ maxWidth: 380 }}>
-                  {renderTopBar("h-8", "11px")}
-                  <div className="h-14 flex items-center px-3 gap-2" style={{ backgroundColor: headerBgColor, color: headerTextColor }}>
-                    <div className="shrink-0">{renderLogo(Math.round(logoSizePx * 0.72))}</div>
-                    <div className="flex-1" />
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button className="p-1.5 rounded-lg border border-white/30" style={{ color: headerTextColor }}>
-                        <Search className="h-4 w-4 opacity-90" />
-                      </button>
-                      <button className="relative p-1.5 rounded-lg border border-white/30" style={{ color: headerTextColor }}>
-                        <ShoppingCart className="h-4 w-4 opacity-90" />
-                        <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] text-[9px] font-bold rounded-full flex items-center justify-center px-1" style={{ backgroundColor: badgeBgColor || "hsl(var(--primary))", color: badgeTextColor || "#ffffff" }}>3</span>
-                      </button>
-                      <button className="p-1.5 rounded-lg border border-white/30" style={{ color: headerTextColor }}>
-                        <Menu className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })()}
+        {(["desktop", "mobile"] as const).map(device => (
+          <section key={device} className="min-w-0 space-y-2">
+            <h4 className="text-sm font-semibold">
+              {device === "desktop" ? "ডেস্কটপ" : "মোবাইল"} হেডার লাইভ প্রিভিউ
+            </h4>
+            <SalesPreviewViewport device={device} fitHeader>
+              <Header previewSettings={previewSettings} />
+            </SalesPreviewViewport>
+          </section>
+        ))}
       </CardContent>
     </Card>
   );

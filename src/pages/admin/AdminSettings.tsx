@@ -1219,6 +1219,12 @@ const AdminSettings = () => {
               <div className="space-y-6">
                 <HeaderComponentCustomizer value={settings.header_customization} onChange={header_customization => setSettings(prev => ({ ...prev, header_customization }))} />
                 <HeaderCustomizer
+                  previewSettings={(key, fallback = "") => {
+                    const field = key as keyof AllSettings;
+                    // Unconfigured fields use the storefront fallback until edited.
+                    if (!(key in savedSettings.current) && settings[field] === defaultSettings[field]) return fallback;
+                    return settings[field] || fallback;
+                  }}
                   headerBgColor={settings.header_bg_color || ""}
                   headerTextColor={settings.header_text_color || ""}
                   topbarBgColor={settings.topbar_bg_color || ""}
@@ -1235,12 +1241,9 @@ const AdminSettings = () => {
                   hoverBgColor={settings.header_hover_bg || ""}
                   hotdealColor={settings.header_hotdeal_color || ""}
                   topbarEnabled={settings.topbar_enabled !== "0"}
-                  topbarMessages={settings.topbar_messages || ""}
-                  siteName={settings.site_name || ""}
                   siteLogoUrl={settings.site_logo_url || ""}
                   siteLogoText={settings.site_logo_text || ""}
                   logoSize={settings.logo_size || "44"}
-                  menuItems={(() => { try { return JSON.parse(settings.header_menu_items || "[]"); } catch { return []; } })()}
                   onHeaderBgChange={(v) => setSettings({ ...settings, header_bg_color: v })}
                   onHeaderTextChange={(v) => setSettings({ ...settings, header_text_color: v })}
                   onTopbarBgChange={(v) => setSettings({ ...settings, topbar_bg_color: v })}

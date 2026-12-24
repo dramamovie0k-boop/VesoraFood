@@ -3,7 +3,6 @@ import { parseHeaderCustomization, type HeaderPart } from '@/lib/headerCustomiza
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, Search, Heart, User, ShoppingBag, ShieldCheck, Truck, Sun, LogOut, LayoutDashboard } from 'lucide-react';
-import { useSiteSettings } from '@/hooks/useSiteSettings';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -11,8 +10,10 @@ import { useStaffAccess } from '@/hooks/useStaffAccess';
 import { useWishlist } from '@/hooks/useWishlist';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 
-export default function DesktopHeader({ onMenuOpen }: { onMenuOpen: (trigger: HTMLButtonElement) => void }) {
-  const { getSetting } = useSiteSettings();
+export default function DesktopHeader({ onMenuOpen, getSetting }: {
+  onMenuOpen: (trigger: HTMLButtonElement) => void;
+  getSetting: (key: string, fallback?: string) => string;
+}) {
   const theme = parseHeaderCustomization(getSetting('header_customization')).desktop;
   const copy = (part: HeaderPart, fallback: string) => theme[part]?.text?.trim() || fallback;
   const part = (name: HeaderPart) => ({ 'data-header-device': 'desktop', 'data-header-part': name });
