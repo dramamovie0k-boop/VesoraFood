@@ -1,11 +1,9 @@
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import LogoUploader from "@/components/admin/LogoUploader";
-import Header from "@/components/layout/Header";
-import SalesPreviewViewport from "./SalesPreviewViewport";
 
 interface HeaderCustomizerProps {
   headerBgColor: string;
@@ -24,7 +22,6 @@ interface HeaderCustomizerProps {
   hoverBgColor: string;
   hotdealColor: string;
   topbarEnabled: boolean;
-  previewSettings: (key: string, fallback?: string) => string;
   siteLogoUrl?: string;
   siteLogoText?: string;
   logoSize?: string;
@@ -96,7 +93,6 @@ const HeaderCustomizer = ({
   hoverBgColor,
   hotdealColor,
   topbarEnabled,
-  previewSettings,
   siteLogoUrl,
   siteLogoText,
   logoSize,
@@ -131,13 +127,12 @@ const HeaderCustomizer = ({
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">লোগো, মেনু ও সাধারণ সেটিংস</CardTitle>
-        <CardDescription>
-          লোগো ও মেনু পরিবর্তন করুন। সাধারণ রং মোবাইলের মূল থিমে প্রযোজ্য; উপরের কম্পোনেন্ট সেটিংস অগ্রাধিকার পাবে।
-        </CardDescription>
-      </CardHeader>
+      <details>
+        <summary className="cursor-pointer p-5 font-semibold">ডিফল্ট লোগো, থিম ও টপ বার</summary>
       <CardContent className="space-y-6">
+        <p className="text-sm text-muted-foreground">
+          সাধারণ রং মোবাইলের মূল থিমে প্রযোজ্য। উপরে প্রতিটি অংশের জন্য বেছে নেওয়া রং ও লোগো অগ্রাধিকার পাবে।
+        </p>
         {/* Preset Colors */}
         <div className="space-y-2">
           <Label>প্রিসেট থিম</Label>
@@ -284,20 +279,8 @@ const HeaderCustomizer = ({
             <ColorInput label="হট ডিল টেক্সট" value={hotdealColor} onChange={onHotdealColorChange} placeholder="খালি = কমলা" />
           </div>
         </div>
-
-        <Separator />
-
-        {(["desktop", "mobile"] as const).map(device => (
-          <section key={device} className="min-w-0 space-y-2">
-            <h4 className="text-sm font-semibold">
-              {device === "desktop" ? "ডেস্কটপ" : "মোবাইল"} হেডার লাইভ প্রিভিউ
-            </h4>
-            <SalesPreviewViewport device={device} fitHeader>
-              <Header previewSettings={previewSettings} />
-            </SalesPreviewViewport>
-          </section>
-        ))}
       </CardContent>
+      </details>
     </Card>
   );
 };

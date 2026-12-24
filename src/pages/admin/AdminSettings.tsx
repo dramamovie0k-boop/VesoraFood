@@ -1225,7 +1225,6 @@ const AdminSettings = () => {
               <div className="space-y-6">
                 <HeaderComponentCustomizer previewSettings={headerPreviewSettings} value={settings.header_customization} onChange={header_customization => setSettings(prev => ({ ...prev, header_customization }))} />
                 <HeaderCustomizer
-                  previewSettings={headerPreviewSettings}
                   headerBgColor={settings.header_bg_color || ""}
                   headerTextColor={settings.header_text_color || ""}
                   topbarBgColor={settings.topbar_bg_color || ""}
@@ -1268,7 +1267,7 @@ const AdminSettings = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-lg">📢 টপ বারের মেসেজ</CardTitle>
-                    <CardDescription>শুধু একটি মেসেজ দিন — এটি স্থিরভাবে দেখাবে, স্ক্রল হবে না। টপ বার বন্ধ করতে উপরের সুইচটি অফ করুন।</CardDescription>
+                    <CardDescription>শুধু একটি মেসেজ দিন — এটি স্থিরভাবে দেখাবে, স্ক্রল হবে না। টপ বার বন্ধ করতে “ডিফল্ট লোগো, থিম ও টপ বার” খুলে সুইচটি অফ করুন।</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Textarea
