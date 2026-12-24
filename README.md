@@ -1,6 +1,6 @@
-# Ehanshop
+# VesoraFood
 
-[Live storefront](https://ehanshop.pages.dev/)
+Before deploying, set the Pages name, D1 name and UUID, and R2 bucket in wrangler.jsonc. The zero UUID is for local development only. See [Cloudflare setup](docs/cloudflare.md).
 
 ## Development
 
