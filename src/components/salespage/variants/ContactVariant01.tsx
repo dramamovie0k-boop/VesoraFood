@@ -6,7 +6,7 @@ import { getWhatsAppUrl } from "@/lib/utils";
 
 interface ContactVariantProps {
   page: SalesPage;
-  colors: any;
+  colors: Record<string, string>;
   isLightTheme: boolean;
 }
 

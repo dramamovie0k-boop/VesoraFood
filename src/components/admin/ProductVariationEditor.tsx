@@ -87,7 +87,7 @@ const typeLabel = (value: string) => VARIATION_TYPES.find((t) => t.value === val
      setGroups(groups.filter((_, i) => i !== groupIndex));
    };
  
-   const updateGroup = (groupIndex: number, field: keyof GroupItem, value: any) => {
+   const updateGroup = (groupIndex: number, field: keyof GroupItem, value: string | number | boolean) => {
      const next = [...groups];
      next[groupIndex] = { ...next[groupIndex], [field]: value };
      setGroups(next);
@@ -117,7 +117,7 @@ const typeLabel = (value: string) => VARIATION_TYPES.find((t) => t.value === val
      setGroups(next);
    };
  
-   const updateOption = (groupIndex: number, optionIndex: number, field: keyof OptionItem, value: any) => {
+   const updateOption = (groupIndex: number, optionIndex: number, field: keyof OptionItem, value: string | number | boolean) => {
      const next = [...groups];
      let options = [...next[groupIndex].options];
      options[optionIndex] = { ...options[optionIndex], [field]: value };
@@ -160,7 +160,7 @@ const typeLabel = (value: string) => VARIATION_TYPES.find((t) => t.value === val
        await saveVariations.mutateAsync({ productId, groups: payload });
        toast.success("ভেরিয়েশন সেভ হয়েছে");
        onSave?.();
-     } catch (error: any) {
+     } catch (error) {
         toast.error(error.message || "সমস্যা হয়েছে");
      }
    };
@@ -174,7 +174,7 @@ const typeLabel = (value: string) => VARIATION_TYPES.find((t) => t.value === val
       const { data } = api.storage.from("products").getPublicUrl(filePath);
       updateOption(groupIndex, optionIndex, "image_url", data.publicUrl);
       toast.success("ইমেজ আপলোড হয়েছে");
-    } catch (e: any) {
+    } catch (e) {
       toast.error(e.message || "ইমেজ আপলোডে সমস্যা");
     }
   };

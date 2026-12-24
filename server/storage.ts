@@ -2,7 +2,7 @@ import { Env, assert, HttpError, json, readBytes, securityHeaders } from './core
 import { Identity, admin } from './auth';
 export function objectKey(parts:string[]) {
   assert(parts.length>=2&&['products','blog-images'].includes(parts[0]));
-  assert(parts.every(p=>p.length>0&&p.length<=200&&!['.','..'].includes(p)&&!/[\x00-\x1f\x7f\\/]/.test(p)));
+  assert(parts.every(p=>p.length>0&&p.length<=200&&!['.','..'].includes(p)&&![...p].some(c => c < ' ' || c.charCodeAt(0) === 127 || c === '\\' || c === '/')));
   const key=parts.join('/');assert(key.length<=1000);return key;
 }
 export function mediaType(bytes:Uint8Array) {

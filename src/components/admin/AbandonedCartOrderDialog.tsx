@@ -1,3 +1,4 @@
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useState, useEffect } from "react";
 import { Loader2, Trash2, Plus, Minus, Search, Percent, DollarSign } from "lucide-react";
 import {
@@ -130,7 +131,12 @@ const AbandonedCartOrderDialog = ({
       : parseFloat(discountValue)
     : 0;
 
-  const shippingCost = subtotal >= 1000 ? 0 : 60;
+  const { getSetting } = useSiteSettings();
+  const inside = customerCity.trim() === "ঢাকার ভিতরে";
+  const defaultRate = Number(inside ? getSetting("default_shipping_inside_dhaka", "60") : getSetting("default_shipping_outside_dhaka", "120"));
+  const shippingCost = Math.max(0, ...orderItems.map(({ product }) =>
+    product.free_shipping ? 0 : (inside ? product.shipping_inside_dhaka : product.shipping_outside_dhaka) ?? defaultRate
+  ));
   const total = Math.max(0, subtotal - discountAmount + shippingCost);
 
   const filteredProducts = products.filter(
@@ -198,56 +204,23 @@ const AbandonedCartOrderDialog = ({
         ? `${orderNotes}\n(অসম্পূর্ণ অর্ডার থেকে তৈরি)` 
         : "(অসম্পূর্ণ অর্ডার থেকে তৈরি)";
 
-      // Create order
-      const { data: order, error: orderError } = await api
-        .from("orders")
-        .insert({
+      if (!abandonedCart) throw new Error("Missing cart");
+      const { error } = await api.checkout({
+        abandoned_id: abandonedCart.id,
+        manual_discount: discountAmount,
+        order: {
           customer_name: customerName,
           customer_phone: customerPhone,
           customer_address: customerAddress,
           customer_city: customerCity,
           total_amount: total,
-          shipping_cost: shippingCost,
           payment_method: "cod",
           notes: orderNotes,
-          status: "pending",
-          order_source: "abandoned_cart",
-        })
-        .select()
-        .single();
-
-      if (orderError) throw orderError;
-
-      // Create order items
-      const orderItemsData = orderItems.map((item) => ({
-        order_id: order.id,
-        product_id: item.product.id,
-        product_name: item.product.name_bn,
-        product_price: item.product.price,
-        quantity: item.quantity,
-      }));
-
-      const { error: itemsError } = await api
-        .from("order_items")
-        .insert(orderItemsData);
-
-      if (itemsError) throw itemsError;
-
-      // Create order log
-      await api.from("order_logs").insert({
-        order_id: order.id,
-        action: "order_created",
-        new_status: "pending",
-        notes: `অসম্পূর্ণ অর্ডার থেকে তৈরি${discountAmount > 0 ? ` - ${discountType === "percentage" ? `${discountValue}%` : `৳${discountValue}`} ডিসকাউন্ট দেওয়া হয়েছে` : ""}`,
+        },
+        items: orderItems.map(({ product, quantity }) => ({ product_id: product.id, quantity })),
       });
-
-      // Delete abandoned cart
-      if (abandonedCart) {
-        await api
-          .from("abandoned_carts")
-          .delete()
-          .eq("id", abandonedCart.id);
-      }
+      if (error) throw error;
+      queryClient.invalidateQueries({ queryKey: ["products"] });
 
       toast.success("অর্ডার সফলভাবে তৈরি হয়েছে!");
       queryClient.invalidateQueries({ queryKey: ["adminOrders"] });
@@ -263,7 +236,7 @@ const AbandonedCartOrderDialog = ({
       setCustomerCity("");
       setNotes("");
       setDiscountValue("");
-    } catch (error: any) {
+    } catch (error) {
       console.error("Order creation error:", error);
       toast.error("অর্ডার তৈরিতে সমস্যা হয়েছে");
     } finally {

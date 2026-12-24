@@ -65,7 +65,7 @@ const AdminBlocked = () => {
   });
 
   const filteredUsers = blockedUsers.filter(
-    (u: any) =>
+    (u) =>
       u.phone?.includes(searchQuery) ||
       u.ip_address?.includes(searchQuery) ||
       u.reason?.toLowerCase().includes(searchQuery.toLowerCase())
@@ -252,7 +252,7 @@ const AdminBlocked = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filteredUsers.map((blocked: any) => (
+                      {filteredUsers.map((blocked) => (
                         <TableRow key={blocked.id}>
                           <TableCell className="font-mono">
                             {blocked.phone || "-"}

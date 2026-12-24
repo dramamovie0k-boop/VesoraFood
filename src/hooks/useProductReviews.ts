@@ -18,7 +18,7 @@ export const useProductReviews = (productId: string) => {
 
       // Get current user's pending reviews
       const { data: { user } } = await api.auth.getUser();
-      let userPendingReviews: any[] = [];
+      let userPendingReviews: ProductReview[] = [];
       
       if (user) {
         const { data: pendingReviews, error: pendingError } = await api

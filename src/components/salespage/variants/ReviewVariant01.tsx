@@ -6,14 +6,14 @@ import { Star } from "lucide-react";
 
 interface ReviewVariantProps {
   page: SalesPage;
-  colors: any;
+  colors: Record<string, string>;
   isLightTheme: boolean;
 }
 
 // Variant 01: Grid Layout - 2-column grid with star rating
 const ReviewVariant01 = ({ page, colors, isLightTheme }: ReviewVariantProps) => {
   const images = page.review_images || [];
-  const reviewVideoUrl = (page as any).review_video_url;
+  const reviewVideoUrl = page.review_video_url;
 
   if (images.length === 0 && !reviewVideoUrl) return null;
 
@@ -63,7 +63,7 @@ const ReviewVariant01 = ({ page, colors, isLightTheme }: ReviewVariantProps) => 
               {renderSalesText(reviewVideoUrl.match(/(?:youtu\.be\/|youtube\.com)/) ? (
                 <div className="aspect-video">
                   <iframe loading="lazy"
-                    src={`https://www.youtube.com/embed/${reviewVideoUrl.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/)?.[1]}?rel=0`}
+                    src={`https://www.youtube.com/embed/${reviewVideoUrl.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/)?.[1]}?rel=0`}
                     title="Customer Review Video"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen

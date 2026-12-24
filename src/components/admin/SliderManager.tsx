@@ -63,7 +63,7 @@ const SliderManager = ({ sliderImages, onImagesChange, isFullWidth, onFullWidthC
 
       onImagesChange([...sliderImages, ...newImages]);
       toast.success(`${newImages.length}টি ইমেজ আপলোড হয়েছে`);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Upload error:", error);
       toast.error("ইমেজ আপলোড করতে সমস্যা হয়েছে");
     } finally {

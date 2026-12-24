@@ -59,12 +59,22 @@ interface OrderData {
   customer?: CustomerData;
 }
 
+type TrackingEvent = Record<string, unknown> & Partial<Record<
+  '_fbp' | '_fbc' | '_ttp' | '_ttclid' | '_referrer' | '_client_user_agent' | '_client_ip_address' |
+  '_source_url' | 'customer_phone' | 'customer_name' | 'customer_city', string>>;
+
 // Extend Window interface for dataLayer
 declare global {
   interface Window {
-    dataLayer: any[];
-    fbq: (...args: any[]) => void;
-    ttq: any;
+    dataLayer: unknown[];
+    fbq: (...args: unknown[]) => void;
+    ttq: {
+      _i?: Record<string, unknown>;
+      instance(id: string): Pick<Window['ttq'], 'track'>;
+      load(id: string): void;
+      track(...args: unknown[]): void;
+      identify(data: TrackingEvent): void;
+    };
   }
 }
 
@@ -143,7 +153,7 @@ export const usePixelTracking = () => {
     return currencyToCountry[currency] || 'BD';
   }, []);
 
-  const pushToDataLayer = useCallback((event: string, data: Record<string, any>) => {
+  const pushToDataLayer = useCallback((event: string, data: TrackingEvent) => {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ ecommerce: null });
     window.dataLayer.push({ event, ...data });
@@ -152,12 +162,12 @@ export const usePixelTracking = () => {
   // Direct Meta Pixel + Conversion API firing.
   // Only runs if admin enabled the direct pixel option in Tracking settings.
   // (When using GTM, leave the option OFF — GTM will fire pixels via DataLayer.)
-  const firePixelEvent = useCallback((eventName: string, data: Record<string, any>) => {
-    const cfg = (window as any).__fbPixelConfig;
+  const firePixelEvent = useCallback((eventName: string, data: TrackingEvent) => {
+    const cfg = window.__fbPixelConfig;
     if (!cfg?.enabled || !cfg?.id) return;
 
     // Pull any customer/user data the caller attached as `_user`
-    const userInput: any = data?._user || {};
+    const userInput = (data?._user || {}) as Record<string, string>;
     // Internal control flags (stripped before sending to Meta)
     const capiOnly: boolean = !!data?._capi_only;
     const isCustom: boolean = !!data?._custom;
@@ -199,7 +209,7 @@ export const usePixelTracking = () => {
 
     // Normalize contents — every item must have valid id, item_price (Number) and quantity (Number)
     const normContents = Array.isArray(rest.contents)
-      ? rest.contents.map((c: any) => ({
+      ? rest.contents.map((c) => ({
           ...c,
           id: String(c.id ?? c.item_id ?? ""),
           item_price:
@@ -214,12 +224,12 @@ export const usePixelTracking = () => {
       : undefined;
 
     // Build full FB-standard custom_data (forward EVERY ecommerce param Meta accepts)
-    const customData: Record<string, any> = {
+    const customData: Record<string, unknown> = {
       currency: normCurrency,
       value: normValue,
       content_type: rest.content_type || "product",
       content_ids: Array.isArray(rest.content_ids)
-        ? rest.content_ids.map((x: any) => String(x))
+        ? rest.content_ids.map((x) => String(x))
         : rest.content_ids,
       content_name: rest.content_name,
       content_category: rest.content_category,
@@ -243,9 +253,9 @@ export const usePixelTracking = () => {
     // Skip browser fire when caller asks for CAPI-only (e.g. admin-side cancel —
     // the admin's session is not the customer's, so a browser fbq from admin
     // would taint EMQ).
-    if (!capiOnly && typeof (window as any).fbq === "function") {
+    if (!capiOnly && typeof window.fbq === "function") {
       try {
-        (window as any).fbq(
+        window.fbq(
           isCustom ? "trackSingleCustom" : "trackSingle",
           cfg.id,
           eventName,
@@ -291,11 +301,11 @@ export const usePixelTracking = () => {
   // Direct TikTok Pixel + Events API firing.
   // Only runs if admin enabled the direct TikTok pixel option in Tracking settings.
   // (When using GTM, leave the option OFF — GTM will fire pixels via DataLayer.)
-  const fireTikTokEvent = useCallback((eventName: string, data: Record<string, any>) => {
-    const cfg = (window as any).__ttPixelConfig;
+  const fireTikTokEvent = useCallback((eventName: string, data: TrackingEvent) => {
+    const cfg = window.__ttPixelConfig;
     if (!cfg?.enabled || !cfg?.id) return;
 
-    const userInput: any = data?._user || {};
+    const userInput = (data?._user || {}) as Record<string, string>;
     const capiOnly: boolean = !!data?._capi_only;
     const overrideTtp: string | undefined = data?._ttp;
     const overrideTtclid: string | undefined = data?._ttclid;
@@ -330,7 +340,7 @@ export const usePixelTracking = () => {
 
     // Normalize contents for TikTok schema
     const normContents = Array.isArray(rest.contents)
-      ? rest.contents.map((c: any) => ({
+      ? rest.contents.map((c) => ({
           content_id: String(c.id ?? c.content_id ?? ""),
           content_name: c.item_name || c.content_name,
           content_category: c.item_category || c.content_category,
@@ -344,13 +354,13 @@ export const usePixelTracking = () => {
         }))
       : undefined;
 
-    const customData: Record<string, any> = {
+    const customData: Record<string, unknown> = {
       currency: normCurrency,
       value: normValue,
       content_type: rest.content_type || "product",
       content_id: rest.content_id,
       content_ids: Array.isArray(rest.content_ids)
-        ? rest.content_ids.map((x: any) => String(x))
+        ? rest.content_ids.map((x) => String(x))
         : undefined,
       content_name: rest.content_name,
       content_category: rest.content_category,
@@ -364,9 +374,9 @@ export const usePixelTracking = () => {
     Object.keys(customData).forEach((k) => customData[k] === undefined && delete customData[k]);
 
     // Browser-side TikTok Pixel fire (with eventID for dedup)
-    if (!capiOnly && (window as any).ttq?.track) {
+    if (!capiOnly && window.ttq?.track) {
       try {
-        const ttProps: Record<string, any> = { ...customData };
+        const ttProps: Record<string, unknown> = { ...customData };
         const ttq = window.ttq;
         const pixel = ttq._i?.[cfg.id] && ttq.instance ? ttq.instance(cfg.id) : ttq;
         pixel.track(
@@ -1019,7 +1029,7 @@ export const usePixelTracking = () => {
   }, [pushToDataLayer]);
 
   // Engagement events (Scroll 50/90, time on page) — browser Pixel + Conversions API with shared event_id
-  const trackEngagement = useCallback((eventName: string, salesPageTitle: string, params: Record<string, any> = {}) => {
+  const trackEngagement = useCallback((eventName: string, salesPageTitle: string, params: Record<string, unknown> = {}) => {
     const eventKey = `engagement_${eventName}_${window.location.pathname}`;
     if (firedEvents.current.has(eventKey)) return;
     firedEvents.current.add(eventKey);
@@ -1032,7 +1042,7 @@ export const usePixelTracking = () => {
     firedEvents.current.clear();
   }, []);
 
-  const trackStandardEvent = useCallback((name: "Search" | "AddToWishlist" | "AddPaymentInfo" | "CompleteRegistration" | "Contact", data: Record<string, unknown> = {}) => {
+  const trackStandardEvent = useCallback((name: "Search" | "AddToWishlist" | "AddPaymentInfo" | "CompleteRegistration" | "Contact", data: TrackingEvent = {}) => {
     const event = { ...data, event_id: generateEventId() };
     firePixelEvent(name, event);
     fireTikTokEvent(name, event);

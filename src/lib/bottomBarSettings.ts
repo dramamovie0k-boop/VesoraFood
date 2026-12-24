@@ -4,9 +4,9 @@ export const bottomBarDefaults = {
   bottom_nav_whatsapp_number:'',bottom_nav_whatsapp_message:'',bottom_nav_background:'#ffffff',bottom_nav_color:'#6b8580',bottom_nav_active_color:'#16b653',bottom_nav_offers_color:'#ff781c',
 };
 export function bottomLink(value:string,fallback:string){
- const link=value.trim();if(/[\x00-\x20\\]/.test(link))return fallback;
+ const link=value.trim();if([...link].some(c => c <= ' ' || c === '\\'))return fallback;
  if(/^\/(?!\/)/.test(link))return link;
- try{const url=new URL(link);if(url.protocol==='https:')return url.href;}catch{}
+ try{const url=new URL(link);if(url.protocol==='https:')return url.href;}catch { /* Optional browser feature unavailable. */ }
  return fallback;
 }
 export function bottomWhatsapp(number:string,legacy:string,message:string){

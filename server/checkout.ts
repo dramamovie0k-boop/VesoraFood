@@ -1,5 +1,5 @@
 import { Env, Row, assert, ipAddress, json, now, randomToken, rateLimit, settings, sha256 } from './core';
-import { Identity, cookie } from './auth';
+import { Identity, cookie, staff } from './auth';
 import { hydrate, insertStatement } from './database';
 export function phoneNumber(raw:unknown) {let d=String(raw||'').replace(/\D/g,'');if(d.length===13&&d.startsWith('88'))d=d.slice(2);return d;}
 const text = (v:unknown,maximum:number) => {assert(typeof v==='string'&&v.trim().length>0&&v.length<=maximum,'Invalid customer details');return v.trim();};
@@ -20,7 +20,13 @@ export async function checkout(env:Env, request:Request, input:Row, user:Identit
   assert(order&&Array.isArray(items)&&items.length>0&&items.length<=30,'Order items required');
   const phone=phoneNumber(order.customer_phone);assert(/^01[3-9]\d{8}$/.test(phone),'Valid Bangladesh phone required');
   const cfg=await settings(env);
-  const duplicate=await recentOrder(env,request,phone,cfg);assert(!duplicate,duplicate?.message||'Please wait before ordering again',409);
+  const conversion = String(input.abandoned_id || '');
+  const manual = !!conversion || input.manual === true;
+  if (manual) assert(staff(user),'Staff only',403);
+  if (conversion) {
+    assert(await env.DB.prepare('SELECT id FROM abandoned_carts WHERE id=?').bind(conversion).first(),'Cart no longer available',409);
+  }
+  const duplicate=manual ? null : await recentOrder(env,request,phone,cfg);assert(!duplicate,duplicate?.message||'Please wait before ordering again',409);
   const id=String(order.id||crypto.randomUUID());assert(/^[0-9a-f-]{36}$/i.test(id));
   const city=text(order.customer_city,100),inside=city==='ঢাকার ভিতরে';
   const pageId=typeof input.sales_page_id==='string'?input.sales_page_id:'';
@@ -34,13 +40,19 @@ export async function checkout(env:Env, request:Request, input:Row, user:Identit
   const productIds=[...new Set(items.map(item=>item.product_id).filter(id=>id!==null&&id!==undefined))];
   assert(productIds.every(id=>typeof id==='string'&&id.length<=100),'Invalid product');
   const placeholders=productIds.map(()=>'?').join(',');
-  const products=productIds.length?(await env.DB.prepare(`SELECT id,name,name_bn,price,free_shipping,shipping_inside_dhaka,shipping_outside_dhaka FROM products WHERE id IN (${placeholders})`).bind(...productIds).all<Row>()).results:[];
+  const products=productIds.length?(await env.DB.prepare(`SELECT id,name,name_bn,price,stock,free_shipping,shipping_inside_dhaka,shipping_outside_dhaka FROM products WHERE id IN (${placeholders})`).bind(...productIds).all<Row>()).results:[];
   const variations=productIds.length?(await env.DB.prepare(`SELECT id,product_id,price,group_name,variation_name FROM product_variations WHERE product_id IN (${placeholders}) ORDER BY sort_order,id`).bind(...productIds).all<Row>()).results:[];
   const lines:Row[]=[],shipping:number[]=[];let subtotal=0;
+  const remaining = new Map(products.map(p => [p.id, Number(p.stock || 0)]));
   for(const item of items) {
     const quantity=Number(item.quantity);assert(Number.isInteger(quantity)&&quantity>=1&&quantity<=1000,'Invalid quantity');
     let product:Row|null=null;
     if(item.product_id){product=products.find(p=>p.id===item.product_id)||null;assert(product,'Product unavailable',404);}
+    if (product) {
+      const left = (remaining.get(product.id) || 0) - quantity;
+      assert(left >= 0,'পর্যাপ্ত স্টক নেই',409);
+      remaining.set(product.id,left);
+    }
     if(page){assert(product?allowedIds.includes(String(product.id)):!page.product_id&&!multi,'Product does not belong to this page');}
     else assert(product,'Product required');
     let price=money(product?product.price:page?.offer_price),name=String(product?.name_bn||product?.name||page?.title);
@@ -65,6 +77,12 @@ export async function checkout(env:Env, request:Request, input:Row, user:Identit
     lines.push({order_id:id,product_id:product?.id||null,product_name:name,product_price:price,quantity,variation_id:selected[0]?.id||null,variation_name:label||null});
   }
   let shippingCost=Math.max(...shipping),discount=0;const couponCode=String(order.coupon_code||'').trim().toUpperCase();
+  if (manual) {
+    if (!conversion) shippingCost = money(order.shipping_cost);
+    assert(!couponCode && !pageId && order.payment_method === 'cod');
+    discount = money(input.manual_discount || 0);
+    assert(discount <= subtotal,'Invalid discount');
+  }
   if(couponCode){
     const coupon=await env.DB.prepare('SELECT * FROM spin_entries WHERE coupon_code=? AND is_used=0').bind(couponCode).first<Row>();assert(coupon,'Coupon is invalid or already used',409);
     if(coupon.discount_type==='free_shipping')shippingCost=0;
@@ -73,11 +91,19 @@ export async function checkout(env:Env, request:Request, input:Row, user:Identit
   const total=Math.round((subtotal-discount+shippingCost)*100)/100;
   assert(Math.abs(money(order.total_amount)-total)<0.011,'Prices or shipping changed. Refresh the page and try again.',409);
   const method=String(order.payment_method||'cod');assert(['cod','bkash','nagad','rocket'].includes(method),'Invalid payment method');
-  const row:Row={id,user_id:user?.id||null,customer_name:text(order.customer_name,100),customer_phone:phone,customer_address:text(order.customer_address,2000),customer_city:city,total_amount:total,shipping_cost:shippingCost,coupon_discount:discount,coupon_code:couponCode||null,payment_method:method,notes:String(order.notes||'').slice(0,4000),order_source:page?'sales_page':String(order.order_source||'website').slice(0,50),customer_ip:ipAddress(request)};
+  let notes = String(order.notes || '').slice(0,4000);
+  if (method !== 'cod') {
+    const sender = phoneNumber(input.sender_number);
+    const trx = String(input.transaction_id || '').trim();
+    assert(cfg['payment_'+method+'_number']?.trim(),'Payment provider unavailable');
+    assert(/^01[3-9]\d{8}$/.test(sender) && /^[A-Za-z0-9]{6,30}$/.test(trx),'Invalid payment details');
+    notes = ('Payment pending verification: '+method+' | '+sender+' | TrxID: '+trx+'\n'+notes).slice(0,4000);
+  }
+  const row:Row={id,user_id:manual?null:user?.id||null,customer_name:text(order.customer_name,100),customer_phone:phone,customer_address:text(order.customer_address,2000),customer_city:city,total_amount:total,shipping_cost:shippingCost,coupon_discount:discount,coupon_code:couponCode||null,payment_method:method,notes,order_source:conversion?'abandoned_cart':manual?'manual':page?'sales_page':String(order.order_source||'website').slice(0,50),customer_ip:manual?null:ipAddress(request)};
   const guest=cookie(request,'__Host-shop_guest')||randomToken();
   await env.DB.prepare('DELETE FROM checkout_guards WHERE expires_at<=? OR (key NOT LIKE \'courier:%\' AND order_id IN (SELECT id FROM orders WHERE status=\'cancelled\'))').bind(now()).run();
   const statements:D1PreparedStatement[]=[];
-  if(cfg.duplicate_block_enabled==='true') {
+  if(!manual && cfg.duplicate_block_enabled==='true') {
     const minutes=Math.max(1,Math.min(1440,Number(cfg.duplicate_block_time)||30));
     for(const k of ['phone:'+phone,'ip:'+ipAddress(request)])statements.push(env.DB.prepare('INSERT INTO checkout_guards(key,order_id,expires_at) VALUES (?,?,?)').bind(await sha256(k),id,now()+minutes*60));
   }
@@ -85,6 +111,21 @@ export async function checkout(env:Env, request:Request, input:Row, user:Identit
   statements.push(insertStatement(env,'orders',row),...lines.map(line=>insertStatement(env,'order_items',line)));
   if(!user)statements.push(env.DB.prepare('INSERT INTO guest_orders(order_id,owner_digest) VALUES (?,?)').bind(id,await sha256(guest)));
   if(couponCode)statements.push(env.DB.prepare('UPDATE spin_entries SET is_used=1,used_order_id=? WHERE coupon_code=? AND is_used=0').bind(id,couponCode));
+  if (conversion) {
+    // A second staff member may have submitted the same cart concurrently.
+    statements.push(env.DB.prepare('INSERT INTO checkout_guards(key,order_id,expires_at) VALUES (?,?,?)')
+      .bind('conversion:'+conversion,id,2147483647));
+    statements.push(insertStatement(env,'order_logs',{order_id:id,action:'order_created',new_status:'pending',notes:'অসম্পূর্ণ অর্ডার থেকে তৈরি'}));
+    statements.push(env.DB.prepare('DELETE FROM abandoned_carts WHERE id=?').bind(conversion));
+  } else if (manual) {
+    statements.push(insertStatement(env,'order_logs',{order_id:id,action:'manual_order_created',performed_by:user?.id,notes:'ফোনে অর্ডার নেওয়া হয়েছে'}));
+  } else if (input.session_id && cookie(request,'__Host-shop_guest')) {
+    const session = await sha256(guest + String(input.session_id));
+    statements.push(env.DB.prepare('DELETE FROM abandoned_carts WHERE session_id=? AND customer_phone=?').bind(session,phone));
+  }
+  if (user && !manual && !pageId && input.clear_cart === true) {
+    statements.push(env.DB.prepare('DELETE FROM cart_items WHERE user_id=?').bind(user.id));
+  }
   await env.DB.batch(statements);
   return json({data:{id,total_amount:total},error:null},200,{'Set-Cookie':`__Host-shop_guest=${guest}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`});
 }

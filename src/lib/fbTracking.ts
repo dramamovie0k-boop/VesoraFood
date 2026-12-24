@@ -73,7 +73,7 @@ export const captureFbclid = () => {
     if (fbclid && !getCookie("_fbc")) {
       setCookie("_fbc", `fb.1.${Date.now()}.${fbclid}`);
     }
-  } catch {}
+  } catch { /* Optional browser feature unavailable. */ }
 };
 
 // Stable per-visitor external_id (uuid in localStorage)
@@ -82,7 +82,7 @@ export const getOrCreateExternalId = (): string => {
   let id = localStorage.getItem(LS_EXT_ID);
   if (!id) {
     id =
-      (crypto as any)?.randomUUID?.() ||
+      crypto?.randomUUID?.() ||
       `${Date.now()}_${Math.random().toString(36).slice(2)}`;
     localStorage.setItem(LS_EXT_ID, id);
   }
@@ -110,13 +110,13 @@ export const persistUser = (u: Partial<FBUser>) => {
   if (u.phone) u = { ...u, phone: normalizePhoneE164(u.phone) };
   (Object.keys(u) as (keyof FBUser)[]).forEach((k) => {
     const v = u[k];
-    if (v !== undefined && v !== null && v !== "") (merged as any)[k] = v;
+    if (v !== undefined && v !== null && v !== "") merged[k] = v;
   });
   localStorage.setItem(LS_USER, JSON.stringify(merged));
   // Notify pixel loader to refresh advanced matching
   try {
     window.dispatchEvent(new CustomEvent("fb-user-updated", { detail: merged }));
-  } catch {}
+  } catch { /* Optional browser feature unavailable. */ }
 };
 
 const norm = (s?: string) =>

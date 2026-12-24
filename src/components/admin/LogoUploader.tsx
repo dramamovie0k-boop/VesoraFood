@@ -50,7 +50,7 @@ const LogoUploader = ({ currentLogoUrl, onLogoChange }: LogoUploaderProps) => {
 
       onLogoChange(urlData.publicUrl);
       toast.success("লোগো আপলোড সফল!");
-    } catch (error: any) {
+    } catch (error) {
       console.error("Upload error:", error);
       toast.error("আপলোড ব্যর্থ: " + error.message);
     } finally {

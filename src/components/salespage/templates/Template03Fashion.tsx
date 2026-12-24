@@ -409,13 +409,13 @@ import SharedFeaturesSection from "../SharedFeaturesSection";
       const showKey = `show_extra_section_${sectionNumber}` as keyof SalesPage;
       if (!page[showKey]) return null;
 
-      const heading = (page as any)[`extra_section_${sectionNumber}_heading`] || '';
+      const heading = page[`extra_section_${sectionNumber}_heading`] || '';
       const points: string[] = [];
       for (let i = 1; i <= 6; i++) {
-        const point = (page as any)[`extra_section_${sectionNumber}_point_${i}`];
+        const point = page[`extra_section_${sectionNumber}_point_${i}`];
         if (point) points.push(point);
       }
-      const jsonPoints = (page as any)[`extra_section_${sectionNumber}_points`];
+      const jsonPoints = page[`extra_section_${sectionNumber}_points`];
       if (Array.isArray(jsonPoints)) {
         jsonPoints.forEach((p: string) => { if (p && !points.includes(p)) points.push(p); });
       }

@@ -7,7 +7,7 @@ export function socialMetadata(settings: Record<string, string>, requestUrl: str
   const candidates = [header.desktop?.logo?.imageUrl, settings.site_logo_url, header.mobile?.logo?.imageUrl];
   let image = '';
   for (const candidate of candidates) {
-    if (typeof candidate !== 'string' || !candidate.trim() || /[\x00-\x20\\]/.test(candidate)) continue;
+    if (typeof candidate !== 'string' || !candidate.trim() || [...candidate].some(c => c <= ' ' || c === '\\')) continue;
     try {
       const url = new URL(candidate, page.origin);
       if (url.protocol === 'https:' || (candidate.startsWith('/api/media/') && url.origin === page.origin)) {

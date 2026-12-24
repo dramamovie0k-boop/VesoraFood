@@ -1,3 +1,4 @@
+import type { Tables } from "@/integrations/cloudflare/types";
 import { useState } from "react";
 import { Search, Eye, Loader2, Truck, Check, X, Ban, Phone, Trash2, Pencil, Printer, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,22 +71,22 @@ const AdminOrders = () => {
   const { trackOrderCancelled } = usePixelTracking();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [selectedOrder, setSelectedOrder] = useState<any>(null);
-  const [orderItems, setOrderItems] = useState<any[]>([]);
+  const [selectedOrder, setSelectedOrder] = useState<Tables<"orders">>(null);
+  const [orderItems, setOrderItems] = useState<(Tables<"order_items"> & {product_variations?: {image_url: string}; products?: {image_url: string}})[]>([]);
   const [loadingItems, setLoadingItems] = useState(false);
   const [manualOrderOpen, setManualOrderOpen] = useState(false);
   const [courierDialogOpen, setCourierDialogOpen] = useState(false);
-  const [selectedOrderForCourier, setSelectedOrderForCourier] = useState<any>(null);
+  const [selectedOrderForCourier, setSelectedOrderForCourier] = useState<Tables<"orders">>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [orderToEdit, setOrderToEdit] = useState<any>(null);
+  const [orderToEdit, setOrderToEdit] = useState<Tables<"orders">>(null);
 
   const handleExportExcel = async () => {
     try {
       const XLSX = await import("xlsx");
-      const exportData = filteredOrders.map((order: any) => ({
+      const exportData = filteredOrders.map((order) => ({
         "Order ID": order.id.slice(0, 8).toUpperCase(),
         "Customer Name": order.customer_name,
         "Phone": order.customer_phone,
@@ -112,7 +113,7 @@ const AdminOrders = () => {
     }
   };
 
-  const filteredOrders = orders.filter((order: any) => {
+  const filteredOrders = orders.filter((order) => {
     const matchesSearch =
       order.customer_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       order.customer_phone.includes(searchQuery) ||
@@ -123,7 +124,7 @@ const AdminOrders = () => {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedIds(filteredOrders.map((o: any) => o.id));
+      setSelectedIds(filteredOrders.map((o) => o.id));
     } else {
       setSelectedIds([]);
     }
@@ -158,7 +159,7 @@ const AdminOrders = () => {
     }
   };
 
-  const handleViewOrder = async (order: any) => {
+  const handleViewOrder = async (order: Tables<"orders">) => {
     setSelectedOrder(order);
     setLoadingItems(true);
 
@@ -211,7 +212,7 @@ const AdminOrders = () => {
             .eq("order_id", orderId);
 
           if (items && items.length > 0) {
-            const td: any = orderData.tracking_data || {};
+            const td = (orderData.tracking_data || {}) as Record<string, string>;
             trackOrderCancelled(
               orderId,
               orderData.purchase_event_id,
@@ -356,7 +357,7 @@ const AdminOrders = () => {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filteredOrders.map((order: any) => {
+                      {filteredOrders.map((order) => {
                         const status = statusMap[order.status] || statusMap.pending;
                         return (
                           <TableRow key={order.id}>
@@ -401,7 +402,7 @@ const AdminOrders = () => {
                               <CourierRatioChecker 
                                 phone={order.customer_phone} 
                                 orderId={order.id}
-                                cachedData={order.courier_ratio_data}
+                                cachedData={order.courier_ratio_data as unknown as React.ComponentProps<typeof CourierRatioChecker>["cachedData"]}
                               />
                             </TableCell>
                             <TableCell className="font-bold text-primary">

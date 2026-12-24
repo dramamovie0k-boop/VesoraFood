@@ -52,7 +52,7 @@ const Template05Countdown = ({ page }: TemplateProps) => {
       quantity: 1,
       currency: 'BDT',
     });
-  }, [page.id]);
+  }, [page.id, page.title, page.product_id, page.offer_price, trackPageView]);
 
   const scrollToCheckout = () => {
     checkoutRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -65,11 +65,11 @@ const Template05Countdown = ({ page }: TemplateProps) => {
     accent: page.accent_color || '#1a8a2e',
     background: page.background_color || '#0a4a15',
     text: page.text_color || '#ffffff',
-    headline: (page as any).headline_color || '#ffff00',
+    headline: page.headline_color || '#ffff00',
     button: baseBtn,
     buttonLight: lightenColor(baseBtn, 0.2),
     buttonDark: darkenColor(baseBtn, 0.25),
-    border: darkenColor((page as any).headline_color || '#ffff00', 0.15),
+    border: darkenColor(page.headline_color || '#ffff00', 0.15),
     cardBg: darkenColor(page.primary_color || '#0d6b1e', 0.15),
   };
 
@@ -99,7 +99,7 @@ const Template05Countdown = ({ page }: TemplateProps) => {
 // ══════════════════════════════════════════════
 // Reusable CTA Button - uses dynamic colors
 // ══════════════════════════════════════════════
-const CTAButton = ({ colors, onClick, text }: { colors: any; onClick: () => void; text: string }) => (
+const CTAButton = ({ colors, onClick, text }: { colors: Record<string, string>; onClick: () => void; text: string }) => (
   <motion.div
     initial={{ opacity: 0, y: 15 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -126,7 +126,7 @@ const CTAButton = ({ colors, onClick, text }: { colors: any; onClick: () => void
 // ══════════════════════════════════════════════
 // Reusable Section Heading - uses dynamic headline/border colors
 // ══════════════════════════════════════════════
-const SectionHeading = ({ colors, text, subtitle }: { colors: any; text: string; subtitle?: string | null }) => (
+const SectionHeading = ({ colors, text, subtitle }: { colors: Record<string, string>; text: string; subtitle?: string | null }) => (
   <motion.div
     initial={{ opacity: 0, y: -10 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -157,7 +157,7 @@ const SectionHeading = ({ colors, text, subtitle }: { colors: any; text: string;
 // ══════════════════════════════════════════════
 // Slider Navigation Arrows - uses dynamic accent color
 // ══════════════════════════════════════════════
-const SliderArrows = ({ colors, onPrev, onNext }: { colors: any; onPrev: () => void; onNext: () => void }) => (
+const SliderArrows = ({ colors, onPrev, onNext }: { colors: Record<string, string>; onPrev: () => void; onNext: () => void }) => (
   <>
     <button
       onClick={onPrev}
@@ -189,7 +189,7 @@ const SliderArrows = ({ colors, onPrev, onNext }: { colors: any; onPrev: () => v
 // ══════════════════════════════════════════════
 // Slider Dots - uses dynamic button/accent colors
 // ══════════════════════════════════════════════
-const SliderDots = ({ colors, count, activeIndex, onSelect }: { colors: any; count: number; activeIndex: number; onSelect: (i: number) => void }) => (
+const SliderDots = ({ colors, count, activeIndex, onSelect }: { colors: Record<string, string>; count: number; activeIndex: number; onSelect: (i: number) => void }) => (
   <div className="flex justify-center gap-2 mt-4">
     {renderSalesText(Array.from({ length: count }).map((_, idx) => (
       <button
@@ -213,15 +213,15 @@ const SliderDots = ({ colors, count, activeIndex, onSelect }: { colors: any; cou
 // ══════════════════════════════════════════════
 // Extra Benefits Section
 // ══════════════════════════════════════════════
-const ExtraBenefitsSection = ({ page, colors, sectionNumber, onOrderClick }: { page: SalesPage; colors: any; sectionNumber: number; onOrderClick: () => void }) => {
-  const heading = (page as any)[`extra_section_${sectionNumber}_heading`] || '';
+const ExtraBenefitsSection = ({ page, colors, sectionNumber, onOrderClick }: { page: SalesPage; colors: Record<string, string>; sectionNumber: number; onOrderClick: () => void }) => {
+  const heading = page[`extra_section_${sectionNumber}_heading`] || '';
   
   const points: string[] = [];
   for (let i = 1; i <= 6; i++) {
-    const point = (page as any)[`extra_section_${sectionNumber}_point_${i}`];
+    const point = page[`extra_section_${sectionNumber}_point_${i}`];
     if (point) points.push(point);
   }
-  const jsonPoints = (page as any)[`extra_section_${sectionNumber}_points`];
+  const jsonPoints = page[`extra_section_${sectionNumber}_points`];
   if (Array.isArray(jsonPoints)) {
     jsonPoints.forEach((p: string) => { if (p && !points.includes(p)) points.push(p); });
   }
@@ -285,9 +285,9 @@ const ExtraBenefitsSection = ({ page, colors, sectionNumber, onOrderClick }: { p
 // ══════════════════════════════════════════════
 // Hero Section
 // ══════════════════════════════════════════════
-const HeroHealth = ({ page, colors, onOrderClick }: { page: SalesPage; colors: any; onOrderClick: () => void }) => {
+const HeroHealth = ({ page, colors, onOrderClick }: { page: SalesPage; colors: Record<string, string>; onOrderClick: () => void }) => {
   const getYoutubeId = (url: string) => {
-    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
     return match ? match[1] : null;
   };
 
@@ -399,7 +399,7 @@ const HeroHealth = ({ page, colors, onOrderClick }: { page: SalesPage; colors: a
 // ══════════════════════════════════════════════
 // Gallery Section
 // ══════════════════════════════════════════════
-const GallerySection = ({ page, colors, onOrderClick }: { page: SalesPage; colors: any; onOrderClick: () => void }) => {
+const GallerySection = ({ page, colors, onOrderClick }: { page: SalesPage; colors: Record<string, string>; onOrderClick: () => void }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const images = page.gallery_images || [];
   const touchStartX = useRef(0);
@@ -412,7 +412,7 @@ const GallerySection = ({ page, colors, onOrderClick }: { page: SalesPage; color
   const handleTouchMove = (e: React.TouchEvent) => { touchEndX.current = e.targetTouches[0].clientX; };
   const handleTouchEnd = () => {
     const diff = touchStartX.current - touchEndX.current;
-    if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+    if (Math.abs(diff) > 50) { if (diff > 0) nextSlide(); else prevSlide(); }
   };
 
   return (
@@ -480,7 +480,7 @@ const GallerySection = ({ page, colors, onOrderClick }: { page: SalesPage; color
 // ══════════════════════════════════════════════
 // Features Section
 // ══════════════════════════════════════════════
-const FeaturesSection = ({ page, colors }: { page: SalesPage; colors: any }) => {
+const FeaturesSection = ({ page, colors }: { page: SalesPage; colors: Record<string, string> }) => {
   const features = [
     { icon: Truck, text: page.feature_1_text || "সারাদেশে ডেলিভারি", desc: page.feature_1_description },
     { icon: Shield, text: page.feature_2_text || "১০০% অরিজিনাল প্রোডাক্ট", desc: page.feature_2_description },
@@ -525,7 +525,7 @@ const FeaturesSection = ({ page, colors }: { page: SalesPage; colors: any }) => 
 // ══════════════════════════════════════════════
 // Reviews Section
 // ══════════════════════════════════════════════
-const ReviewsSection = ({ page, colors, onOrderClick }: { page: SalesPage; colors: any; onOrderClick: () => void }) => {
+const ReviewsSection = ({ page, colors, onOrderClick }: { page: SalesPage; colors: Record<string, string>; onOrderClick: () => void }) => {
   const reviews = page.review_images || [];
   const [activeIndex, setActiveIndex] = useState(0);
   const touchStartX = useRef(0);
@@ -538,15 +538,15 @@ const ReviewsSection = ({ page, colors, onOrderClick }: { page: SalesPage; color
   const handleTouchMove = (e: React.TouchEvent) => { touchEndX.current = e.targetTouches[0].clientX; };
   const handleTouchEnd = () => {
     const diff = touchStartX.current - touchEndX.current;
-    if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+    if (Math.abs(diff) > 50) { if (diff > 0) nextSlide(); else prevSlide(); }
   };
 
   const getYoutubeId = (url: string) => {
-    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
     return match ? match[1] : null;
   };
 
-  const reviewVideoUrl = (page as any).review_video_url;
+  const reviewVideoUrl = page.review_video_url;
   const youtubeId = reviewVideoUrl ? getYoutubeId(reviewVideoUrl) : null;
 
   return (

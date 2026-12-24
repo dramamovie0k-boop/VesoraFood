@@ -40,7 +40,7 @@ const FBPixelLoader = () => {
     captureFbclid();
     const externalId = getOrCreateExternalId();
 
-    if (!(window as any).fbq) {
+    if (!window.fbq) {
       /* eslint-disable */
       (function (f: any, b: any, e: any, v: any, n?: any, t?: any, s?: any) {
         if (f.fbq) return;
@@ -61,14 +61,14 @@ const FBPixelLoader = () => {
       /* eslint-enable */
     }
     if (!initializedPixels.current.has(pixelId)) {
-      (window as any).fbq("init", pixelId, buildAdvancedMatching(getPersistedUser(), externalId));
+      window.fbq("init", pixelId, buildAdvancedMatching(getPersistedUser(), externalId));
       initializedPixels.current.add(pixelId);
     }
 
-    const onUserUpdated = (e: any) => {
+    const onUserUpdated = (e: CustomEvent) => {
       try {
-        (window as any).fbq?.("init", pixelId, buildAdvancedMatching(e?.detail || {}, externalId));
-      } catch {}
+        window.fbq?.("init", pixelId, buildAdvancedMatching(e?.detail || {}, externalId));
+      } catch { /* Optional browser feature unavailable. */ }
     };
     window.addEventListener("fb-user-updated", onUserUpdated);
     return () => window.removeEventListener("fb-user-updated", onUserUpdated);
@@ -83,8 +83,8 @@ const FBPixelLoader = () => {
 
     const eventId = crypto.randomUUID();
     try {
-      (window as any).fbq?.("trackSingle", pixelId, "PageView", {}, { eventID: eventId });
-    } catch {}
+      window.fbq?.("trackSingle", pixelId, "PageView", {}, { eventID: eventId });
+    } catch { /* Optional browser feature unavailable. */ }
 
     const sourceUrl = window.location.href;
     const u = getPersistedUser();

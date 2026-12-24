@@ -118,7 +118,7 @@ const getStyles = (page: SalesPage) => {
   const ts = (page.template_styles || {}) as Record<string, Record<string, string>>;
   const merged: Record<string, Record<string, string>> = {};
   for (const key of Object.keys(defaultStyles)) {
-    merged[key] = { ...(defaultStyles as any)[key], ...(ts[key] || {}) };
+    merged[key] = { ...defaultStyles[key], ...(ts[key] || {}) };
   }
   return merged;
 };
@@ -156,7 +156,7 @@ const Template15Universal = ({ page }: Template15Props) => {
   };
 
   // Build section order including custom sections
-  const customSections = ((page.template_styles as any)?.customSections || []) as CustomSection[];
+  const customSections = (page.template_styles?.customSections || []) as CustomSection[];
   const sectionOrder = customTemplateSectionOrder(page.section_order, customSections.map(c => c.id));
 
   const wrapSection = (key: string, content: React.ReactNode) => (
@@ -226,7 +226,7 @@ const Template15Universal = ({ page }: Template15Props) => {
       default:
         // Check for custom sections (cs-xxx)
         if (sectionKey.startsWith('cs-')) {
-          const customSections = ((page.template_styles as any)?.customSections || []) as CustomSection[];
+          const customSections = (page.template_styles?.customSections || []) as CustomSection[];
           const cs = customSections.find(c => c.id === sectionKey);
           if (cs) {
             // Align desktop sections to the actual checkout card, including side gaps.
@@ -603,10 +603,10 @@ const Universal15Extra = ({ page, s, sectionNumber, onOrderClick }: {
   page: SalesPage; s: Record<string, Record<string, string>>; sectionNumber: number; onOrderClick: () => void;
 }) => {
   const e = s.extra;
-  const heading = (page as any)[`extra_section_${sectionNumber}_heading`] as string;
-  const pointsArray = (page as any)[`extra_section_${sectionNumber}_points`] as string[] | null;
+  const heading = page[`extra_section_${sectionNumber}_heading`] as string;
+  const pointsArray = page[`extra_section_${sectionNumber}_points`] as string[] | null;
   const legacyPoints = [1, 2, 3, 4, 5, 6]
-    .map(i => (page as any)[`extra_section_${sectionNumber}_point_${i}`] as string)
+    .map(i => page[`extra_section_${sectionNumber}_point_${i}`] as string)
     .filter(Boolean);
 
   const points = (pointsArray && pointsArray.length > 0) ? pointsArray : legacyPoints;

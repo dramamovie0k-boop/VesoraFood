@@ -134,7 +134,7 @@ const AdminUsers = () => {
       // Check if this might be a user_id (UUID format)
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       
-      let userId = newUserEmail.trim();
+      const userId = newUserEmail.trim();
       
       if (!uuidRegex.test(userId)) {
         toast.error("সঠিক User ID দিন (UUID ফরম্যাটে)");
@@ -172,7 +172,7 @@ const AdminUsers = () => {
       setIsAddDialogOpen(false);
       setNewUserEmail("");
       setNewUserRole("moderator");
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "রোল যোগ করতে ব্যর্থ");
     } finally {
       setIsSubmitting(false);
@@ -207,7 +207,7 @@ const AdminUsers = () => {
 
       toast.success("রোল আপডেট হয়েছে");
       queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "রোল আপডেট ব্যর্থ");
     }
   };
@@ -226,7 +226,7 @@ const AdminUsers = () => {
       queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
       setIsDeleteDialogOpen(false);
       setSelectedUser(null);
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "রোল ডিলিট ব্যর্থ");
     }
   };

@@ -308,7 +308,7 @@ const AdminInventory = () => {
                     <Label>পরিবর্তনের ধরণ</Label>
                     <Select
                       value={adjustForm.change_type}
-                      onValueChange={(v: any) => setAdjustForm({ ...adjustForm, change_type: v })}
+                      onValueChange={(v) => setAdjustForm({ ...adjustForm, change_type: v as typeof adjustForm.change_type })}
                     >
                       <SelectTrigger>
                         <SelectValue />

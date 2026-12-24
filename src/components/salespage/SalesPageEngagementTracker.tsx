@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { usePixelTracking } from "@/hooks/usePixelTracking";
 
 interface Props {
-  page: any;
+  page: import("@/types/salesPage").SalesPage;
 }
 
 /**
@@ -76,7 +76,7 @@ const SalesPageEngagementTracker = ({ page }: Props) => {
               price: Number(product?.price || p?.offer_price || 0),
               original_price: product?.original_price || null,
               quantity: 1,
-            } as any],
+            }],
             p?.title || "Sales Page",
           );
           observer?.disconnect();

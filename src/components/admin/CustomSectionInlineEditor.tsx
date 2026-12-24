@@ -713,7 +713,7 @@ const CustomSectionInlineEditor = ({ section, onUpdate, onUpdateStyle }: CustomS
               ["radiusTL", "উপরে বাম"], ["radiusTR", "উপরে ডান"],
               ["radiusBL", "নিচে বাম"], ["radiusBR", "নিচে ডান"],
             ] as const).map(([k, label]) => {
-              const v = (section.styles as any)[k] ?? '';
+              const v = section.styles[k] ?? '';
               return (
                 <div key={k}>
                   <Label className="text-[9px] text-muted-foreground">{label}: {v === '' ? `${section.styles.borderRadius}px (মূল)` : `${v}px`}</Label>

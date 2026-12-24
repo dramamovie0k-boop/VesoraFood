@@ -166,7 +166,7 @@ const AdminCategories = () => {
       sort_order = siblings.length;
     }
 
-    const payload: any = {
+    const payload: Record<string, unknown> = {
       name: formData.name,
       name_bn: formData.name_bn,
       icon: formData.icon || null,
@@ -191,7 +191,7 @@ const AdminCategories = () => {
       }
       queryClient.invalidateQueries({ queryKey: ["categories"] });
       setDialogOpen(false);
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "সমস্যা হয়েছে");
     } finally {
       setSaving(false);
@@ -233,7 +233,7 @@ const AdminCategories = () => {
       await api.from("categories").update({ sort_order: target }).eq("id", a.id);
       await api.from("categories").update({ sort_order: index }).eq("id", b.id);
       queryClient.invalidateQueries({ queryKey: ["categories"] });
-    } catch (e: any) {
+    } catch (e) {
       toast.error("সাজানো যায়নি");
     }
   };
@@ -501,7 +501,7 @@ const AdminCategories = () => {
                           <button
                             key={opt.v}
                             type="button"
-                            onClick={() => setLevel(opt.v as any)}
+                            onClick={() => setLevel(opt.v as typeof level)}
                             className={cn(
                               "h-9 rounded-md border text-sm font-medium transition-colors",
                               level === opt.v

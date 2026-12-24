@@ -4,7 +4,7 @@ import { SalesPage } from "@/types/salesPage";
 
 interface FeatureVariantProps {
   page: SalesPage;
-  colors: any;
+  colors: Record<string, string>;
   isLightTheme: boolean;
 }
 

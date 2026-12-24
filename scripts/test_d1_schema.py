@@ -79,7 +79,7 @@ class D1SchemaTests(unittest.TestCase):
             self.db.execute("INSERT INTO auth_sessions(id,user_id,expires_at,authenticated_at) VALUES ('s','missing',1,1)")
 
     def test_product_deletion_preserves_order_and_purchase_snapshots(self):
-        self.db.execute("INSERT INTO products(id,name,name_bn,price,slug) VALUES ('product','Product','Product',100,'product')")
+        self.db.execute("INSERT INTO products(id,name,name_bn,price,slug,stock) VALUES ('product','Product','Product',100,'product',1)")
         self.db.execute("INSERT INTO orders(id,customer_name,customer_phone,customer_address,customer_city,total_amount) VALUES ('order','Test','01700000000','Address','Dhaka',100)")
         self.db.execute("INSERT INTO order_items(order_id,product_id,product_name,product_price,quantity) VALUES ('order','product','Saved product name',100,1)")
         self.db.execute("INSERT INTO purchase_orders(id) VALUES ('purchase')")

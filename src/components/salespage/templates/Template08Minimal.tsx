@@ -203,7 +203,7 @@ const Template08Minimal = ({ page }: TemplateProps) => {
 
   // Helper: extract YouTube ID
   const getYoutubeId = (url: string) => {
-    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
     return match ? match[1] : null;
   };
 
@@ -459,14 +459,14 @@ const Template08Minimal = ({ page }: TemplateProps) => {
 
     const featureItems: { icon: string; text: string; description?: string }[] = [];
     if (page.feature_points && Array.isArray(page.feature_points) && page.feature_points.length > 0) {
-      (page.feature_points as any[]).forEach((fp: any) => {
+      page.feature_points.forEach((fp) => {
         if (fp.text && fp.text.trim()) {
           featureItems.push({ icon: fp.icon || '✓', text: fp.text, description: fp.description });
         }
       });
     } else {
       for (let i = 1; i <= 6; i++) {
-        const text = (page as any)[`feature_${i}_text`];
+        const text = page[`feature_${i}_text`];
         if (text && text.trim()) {
           featureItems.push({ icon: '✓', text });
         }
@@ -501,7 +501,7 @@ const Template08Minimal = ({ page }: TemplateProps) => {
         >
           {/* প্রোডাক্ট ইমেজ */}
           {renderSalesText((() => {
-            const featureImage = (page as any).feature_section_image || page.hero_images?.[0] || page.gallery_images?.[0] || page.products?.image_url;
+            const featureImage = page.feature_section_image || page.hero_images?.[0] || page.gallery_images?.[0] || page.products?.image_url;
             return featureImage ? (
               <div style={{ width: '100%', lineHeight: 0 }}>
                 <img
@@ -617,10 +617,10 @@ const Template08Minimal = ({ page }: TemplateProps) => {
 
   // ===== SPECIFICATION SECTION =====
   const renderSpecification = () => {
-    if (!(page as any).show_spec_section) return null;
-    const specItems: SpecItem[] = Array.isArray((page as any).spec_items) ? (page as any).spec_items : [];
+    if (!page.show_spec_section) return null;
+    const specItems: SpecItem[] = Array.isArray(page.spec_items) ? page.spec_items : [];
     if (specItems.length === 0) return null;
-    const heading = (page as any).spec_section_heading || 'স্পেসিফিকেশন';
+    const heading = page.spec_section_heading || 'স্পেসিফিকেশন';
 
     return (
       <section
@@ -709,11 +709,11 @@ const Template08Minimal = ({ page }: TemplateProps) => {
   // ===== REVIEWS SECTION (Template 05 Style) =====
   const renderReviews = () => {
     const hasReviewImages = page.review_images && page.review_images.length > 0;
-    const reviewVideoUrl = (page as any).review_video_url;
+    const reviewVideoUrl = page.review_video_url;
     if (!page.show_reviews_section || (!hasReviewImages && !reviewVideoUrl)) return null;
 
     const getYoutubeId = (url: string) => {
-      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
       return match ? match[1] : null;
     };
 
@@ -834,13 +834,13 @@ const Template08Minimal = ({ page }: TemplateProps) => {
     const showKey = `show_extra_section_${sectionNumber}` as keyof SalesPage;
     if (!page[showKey]) return null;
 
-    const heading = (page as any)[`extra_section_${sectionNumber}_heading`] || '';
+    const heading = page[`extra_section_${sectionNumber}_heading`] || '';
     const points: string[] = [];
     for (let i = 1; i <= 6; i++) {
-      const point = (page as any)[`extra_section_${sectionNumber}_point_${i}`];
+      const point = page[`extra_section_${sectionNumber}_point_${i}`];
       if (point) points.push(point);
     }
-    const jsonPoints = (page as any)[`extra_section_${sectionNumber}_points`];
+    const jsonPoints = page[`extra_section_${sectionNumber}_points`];
     if (Array.isArray(jsonPoints)) {
       jsonPoints.forEach((p: string) => { if (p && !points.includes(p)) points.push(p); });
     }

@@ -449,10 +449,10 @@ const Template14Reviews = ({ page }: { page: SalesPage }) => {
 
 // ─── Extra Section (Theme-matched) ─────────────────────────────
 const Template14ExtraSection = ({ page, sectionNumber, onOrderClick }: { page: SalesPage; sectionNumber: number; onOrderClick: () => void }) => {
-  const heading = (page as any)[`extra_section_${sectionNumber}_heading`] as string;
-  const pointsArray = (page as any)[`extra_section_${sectionNumber}_points`] as string[] | null;
+  const heading = page[`extra_section_${sectionNumber}_heading`] as string;
+  const pointsArray = page[`extra_section_${sectionNumber}_points`] as string[] | null;
   const legacyPoints = [1, 2, 3, 4, 5, 6]
-    .map(i => (page as any)[`extra_section_${sectionNumber}_point_${i}`] as string)
+    .map(i => page[`extra_section_${sectionNumber}_point_${i}`] as string)
     .filter(Boolean);
   
   const points = (pointsArray && pointsArray.length > 0) ? pointsArray : legacyPoints;

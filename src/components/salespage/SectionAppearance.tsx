@@ -11,7 +11,6 @@ export default function SectionAppearance({ page, section, children }: { page: S
   useLayoutEffect(() => {
     const host = ref.current;
     if (!host) return;
-    let observer: MutationObserver | undefined;
     const mark = () => {
     observer?.disconnect();
     host.querySelectorAll('[data-sales-part],[data-sales-section-root]').forEach(el => {
@@ -44,9 +43,8 @@ export default function SectionAppearance({ page, section, children }: { page: S
     });
     observer?.observe(host, { childList: true, subtree: true });
     };
+    const observer = new MutationObserver(mark);
     mark();
-    observer = new MutationObserver(mark);
-    observer.observe(host, { childList: true, subtree: true });
     return () => observer?.disconnect();
   }, [children, page.template_id, settings.design]);
   if (section.startsWith('cs-')) return page.template_id === 'template-15-universal' ? <>{children}</> : <CustomSectionSlot page={page} sectionId={section} />;

@@ -21,7 +21,6 @@ import {
 import { api } from "@/integrations/cloudflare/client";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "@/contexts/AuthContext";
 import { Product } from "@/types";
 
 interface ManualOrderDialogProps {
@@ -37,7 +36,6 @@ interface OrderItem {
 type DiscountType = "none" | "percentage" | "fixed";
 
 const ManualOrderDialog = ({ open, onOpenChange }: ManualOrderDialogProps) => {
-  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [productSearch, setProductSearch] = useState("");
@@ -64,7 +62,7 @@ const ManualOrderDialog = ({ open, onOpenChange }: ManualOrderDialogProps) => {
 
       if (data) {
         const settings = { inside: 60, outside: 120 };
-        data.forEach((item: any) => {
+        data.forEach((item) => {
           if (item.setting_key === "default_shipping_inside_dhaka") {
             settings.inside = Number(item.setting_value) || 60;
           }
@@ -182,53 +180,22 @@ const ManualOrderDialog = ({ open, onOpenChange }: ManualOrderDialogProps) => {
         orderNotes = orderNotes ? `${orderNotes}\n${discountInfo}` : discountInfo;
       }
 
-      // Create order
-      const { data: order, error: orderError } = await api
-        .from("orders")
-        .insert({
+      const { error } = await api.checkout({
+        manual: true,
+        manual_discount: discountAmount,
+        order: {
           customer_name: customerInfo.name,
           customer_phone: customerInfo.phone,
           customer_address: customerInfo.address,
           customer_city: customerInfo.city,
-          notes: orderNotes || null,
+          notes: orderNotes,
           total_amount: total,
           shipping_cost: shippingCost,
           payment_method: "cod",
-          status: "pending",
-          user_id: null,
-          order_source: "manual",
-        })
-        .select()
-        .single();
-
-      if (orderError) throw orderError;
-
-      // Create order items
-      const orderItemsData = orderItems.map((item) => ({
-        order_id: order.id,
-        product_id: item.product.id,
-        product_name: item.product.name_bn,
-        product_price: item.product.price,
-        quantity: item.quantity,
-      }));
-
-      const { error: itemsError } = await api
-        .from("order_items")
-        .insert(orderItemsData);
-
-      if (itemsError) throw itemsError;
-
-      // Log the order creation
-      const logNotes = discountAmount > 0 
-        ? `ফোনে অর্ডার নেওয়া হয়েছে (ডিস্কাউন্ট: ৳${discountAmount})`
-        : "ফোনে অর্ডার নেওয়া হয়েছে";
-        
-      await api.from("order_logs").insert({
-        order_id: order.id,
-        action: "manual_order_created",
-        notes: logNotes,
-        performed_by: user?.id,
+        },
+        items: orderItems.map(({product, quantity}) => ({product_id: product.id, quantity})),
       });
+      if (error) throw error;
 
       toast.success("অর্ডার তৈরি হয়েছে!");
       queryClient.invalidateQueries({ queryKey: ["adminOrders"] });
@@ -246,7 +213,7 @@ const ManualOrderDialog = ({ open, onOpenChange }: ManualOrderDialogProps) => {
         notes: "",
       });
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "অর্ডার তৈরি ব্যর্থ হয়েছে");
     } finally {
       setSaving(false);

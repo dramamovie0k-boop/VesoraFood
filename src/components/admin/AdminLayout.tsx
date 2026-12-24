@@ -37,7 +37,7 @@ interface SubMenuItem {
 }
 
 interface MenuItem {
-  icon: any;
+  icon: import("lucide-react").LucideIcon;
   label: string;
   path: string;
   roles: string[];

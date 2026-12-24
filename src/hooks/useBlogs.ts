@@ -71,7 +71,7 @@ export const useBlogs = () => {
     queryKey: ["blog-posts"],
     queryFn: async () => {
       const { data, error } = await api
-        .from("blog_posts" as any)
+        .from("blog_posts")
         .select("*, products(name, name_bn, image_url, slug)")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
@@ -86,7 +86,7 @@ export const useAdminBlogs = () => {
     queryKey: ["admin-blog-posts"],
     queryFn: async () => {
       const { data, error } = await api
-        .from("blog_posts" as any)
+        .from("blog_posts")
         .select("*, products(name, name_bn, image_url, slug)")
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -101,8 +101,8 @@ export const useBlogMutations = () => {
   const createBlog = useMutation({
     mutationFn: async (blog: Partial<BlogPost>) => {
       const { data, error } = await api
-        .from("blog_posts" as any)
-        .insert(blog as any)
+        .from("blog_posts")
+        .insert(blog)
         .select()
         .single();
       if (error) throw error;
@@ -117,8 +117,8 @@ export const useBlogMutations = () => {
   const updateBlog = useMutation({
     mutationFn: async ({ id, ...blog }: Partial<BlogPost> & { id: string }) => {
       const { data, error } = await api
-        .from("blog_posts" as any)
-        .update(blog as any)
+        .from("blog_posts")
+        .update(blog)
         .eq("id", id)
         .select()
         .single();
@@ -134,7 +134,7 @@ export const useBlogMutations = () => {
   const deleteBlog = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await api
-        .from("blog_posts" as any)
+        .from("blog_posts")
         .delete()
         .eq("id", id);
       if (error) throw error;

@@ -490,7 +490,7 @@ const Template07Gadget = ({ page }: TemplateProps) => {
     // Use feature_points JSON array, fallback to individual fields
     const featureItems: { icon: string; text: string }[] = [];
     if (page.feature_points && Array.isArray(page.feature_points) && page.feature_points.length > 0) {
-      (page.feature_points as any[]).forEach((fp: any) => {
+      page.feature_points.forEach((fp) => {
         if (fp.text && fp.text.trim()) {
           featureItems.push({ icon: fp.icon || '✓', text: fp.text });
         }
@@ -498,7 +498,7 @@ const Template07Gadget = ({ page }: TemplateProps) => {
     } else {
       // Fallback to old feature_X_text fields
       for (let i = 1; i <= 6; i++) {
-        const text = (page as any)[`feature_${i}_text`];
+        const text = page[`feature_${i}_text`];
         if (text && text.trim()) {
           featureItems.push({ icon: '✓', text });
         }
@@ -714,12 +714,12 @@ const Template07Gadget = ({ page }: TemplateProps) => {
 
   // ===== SPECIFICATION SECTION (টেকনিক্যাল স্পেসিফিকেশন) =====
   const renderSpecification = () => {
-    if (!(page as any).show_spec_section) return null;
+    if (!page.show_spec_section) return null;
 
-    const specItems: SpecItem[] = Array.isArray((page as any).spec_items) ? (page as any).spec_items : [];
+    const specItems: SpecItem[] = Array.isArray(page.spec_items) ? page.spec_items : [];
     if (specItems.length === 0) return null;
 
-    const heading = (page as any).spec_section_heading || 'টেকনিক্যাল স্পেসিফিকেশন';
+    const heading = page.spec_section_heading || 'টেকনিক্যাল স্পেসিফিকেশন';
 
     // Find last item that should span full width (odd item if total is odd)
     const hasFullWidthLast = specItems.length % 2 !== 0;
@@ -886,11 +886,11 @@ const Template07Gadget = ({ page }: TemplateProps) => {
     if (!page.show_reviews_section || !page.review_images?.length) return null;
 
     const getYoutubeId = (url: string) => {
-      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
       return match ? match[1] : null;
     };
 
-    const reviewVideoUrl = (page as any).review_video_url;
+    const reviewVideoUrl = page.review_video_url;
     const youtubeId = reviewVideoUrl ? getYoutubeId(reviewVideoUrl) : null;
 
     return (
@@ -1005,13 +1005,13 @@ const Template07Gadget = ({ page }: TemplateProps) => {
     const showKey = `show_extra_section_${sectionNumber}` as keyof SalesPage;
     if (!page[showKey]) return null;
 
-    const heading = (page as any)[`extra_section_${sectionNumber}_heading`] || '';
+    const heading = page[`extra_section_${sectionNumber}_heading`] || '';
     const points: string[] = [];
     for (let i = 1; i <= 6; i++) {
-      const point = (page as any)[`extra_section_${sectionNumber}_point_${i}`];
+      const point = page[`extra_section_${sectionNumber}_point_${i}`];
       if (point) points.push(point);
     }
-    const jsonPoints = (page as any)[`extra_section_${sectionNumber}_points`];
+    const jsonPoints = page[`extra_section_${sectionNumber}_points`];
     if (Array.isArray(jsonPoints)) {
       jsonPoints.forEach((p: string) => { if (p && !points.includes(p)) points.push(p); });
     }

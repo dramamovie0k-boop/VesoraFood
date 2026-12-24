@@ -8,7 +8,7 @@ import { X } from "lucide-react";
 
 interface GalleryVariantProps {
   page: SalesPage;
-  colors: any;
+  colors: Record<string, string>;
   isLightTheme: boolean;
   onOrderClick: () => void;
 }

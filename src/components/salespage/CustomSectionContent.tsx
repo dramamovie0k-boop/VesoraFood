@@ -29,7 +29,7 @@ export const Universal15CustomSection = ({ section, s, onOrderClick }: {
   const headingStyle: React.CSSProperties = {
     color: cs.headingColor,
     fontSize: `${cs.headingFontSize || '22'}px`,
-    textAlign: (cs.headingAlignment as any) || 'center',
+    textAlign: (cs.headingAlignment as React.CSSProperties["textAlign"]) || 'center',
     fontWeight: cs.headingBold !== false ? 'bold' : 'normal',
   };
 
@@ -55,7 +55,7 @@ export const Universal15CustomSection = ({ section, s, onOrderClick }: {
   };
 
   const contentFontSize = `${cs.contentFontSize || '15'}px`;
-  const contentAlign = (cs.contentAlignment as any) || 'left';
+  const contentAlign = (cs.contentAlignment as React.CSSProperties["textAlign"]) || 'left';
   const imgBorderRadius = `${cs.imageBorderRadius || '8'}px`;
 
   const renderContent = () => {
@@ -136,7 +136,7 @@ export const Universal15CustomSection = ({ section, s, onOrderClick }: {
         backgroundImage: cs.backgroundImage ? `url(${cs.backgroundImage})` : undefined,
         backgroundSize: cs.backgroundImage ? 'cover' : undefined,
         backgroundPosition: cs.backgroundImage ? 'center' : undefined,
-        borderRadius: (['radiusTL','radiusTR','radiusBR','radiusBL'] as const).map(k => `${(cs as any)[k] !== undefined && (cs as any)[k] !== '' ? (cs as any)[k] : (cs.borderRadius || '0')}px`).join(' '),
+        borderRadius: (['radiusTL','radiusTR','radiusBR','radiusBL'] as const).map(k => `${cs[k] !== undefined && cs[k] !== '' ? cs[k] : (cs.borderRadius || '0')}px`).join(' '),
         marginTop: cs.marginTop ? `${cs.marginTop}px` : undefined,
         marginBottom: cs.marginBottom ? `${cs.marginBottom}px` : undefined,
         fontFamily: "'Baloo Da Digits', 'Hind Siliguri', sans-serif",

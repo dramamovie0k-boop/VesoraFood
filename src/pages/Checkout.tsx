@@ -1,3 +1,4 @@
+import { couponDiscountFor } from "@/lib/couponDiscount";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Loader2, CheckCircle, ArrowLeft, AlertCircle, MapPin, Truck, Wallet, CreditCard, Minus, Plus, Check, Phone, X, ShoppingBag, Copy, Smartphone } from "lucide-react";
@@ -248,7 +249,7 @@ const Checkout = () => {
   }, [cartItems, isDhaka, defaultShipping.inside, defaultShipping.outside, hasAllFreeShipping]);
 
   const shippingCost = appliedCoupon?.discountType === "free_shipping" ? 0 : calculateShippingCost();
-  const couponDiscount = appliedCoupon?.discountType === "free_shipping" ? 0 : (appliedCoupon?.discountAmount || 0);
+  const couponDiscount = couponDiscountFor(cartTotal, appliedCoupon);
   const grandTotal = cartTotal + shippingCost - couponDiscount;
 
   useEffect(() => {
@@ -299,6 +300,7 @@ const Checkout = () => {
     localStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(dataToSave));
   }, [formData.name, formData.phone, formData.address, formData.thana, formData.district, formData.city]);
 
+  const savingCart = useRef(Promise.resolve());
   const saveAbandonedCart = useCallback(async (phone: string) => {
     const normalizedPhone = normalizePhoneNumber(phone);
     if (!normalizedPhone || normalizedPhone.length !== 11 || cartItems.length === 0) return;
@@ -325,7 +327,7 @@ const Checkout = () => {
       const { error } = await api.rpc("save_abandoned_cart", {
         _session_id: sessionId.current,
         _customer_phone: normalizedPhone,
-        _cart_data: cartData as any,
+        _cart_data: cartData,
         _checkout_step: "checkout",
       });
 
@@ -335,21 +337,22 @@ const Checkout = () => {
     } catch (error) {
       console.error("Error saving abandoned cart:", error);
     }
-  }, [cartItems, grandTotal, formData, user?.id]);
+  }, [cartItems, grandTotal, formData]);
 
   const phoneValidation = useMemo(() => {
     return validateBDPhoneNumber(formData.phone);
   }, [formData.phone]);
 
   useEffect(() => {
+    if (loading || orderPlaced) return;
     const phoneDigits = formData.phone.replace(/\D/g, "");
     if (phoneValidation.isValid && phoneDigits.length >= 10) {
       const timeoutId = setTimeout(() => {
-        saveAbandonedCart(formData.phone);
+        savingCart.current = savingCart.current.then(() => saveAbandonedCart(formData.phone));
       }, 500);
       return () => clearTimeout(timeoutId);
     }
-  }, [formData.phone, saveAbandonedCart, phoneValidation.isValid]);
+  }, [loading, orderPlaced, formData.phone, saveAbandonedCart, phoneValidation.isValid]);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement>
@@ -357,18 +360,7 @@ const Checkout = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const deleteAbandonedCart = async () => {
-    try {
-      const normalizedPhone = normalizePhoneNumber(formData.phone);
-      await api.rpc("remove_abandoned_cart", {
-        _session_id: sessionId.current,
-        _customer_phone: normalizedPhone,
-      });
-    } catch (error) {
-      console.error("Error deleting abandoned cart:", error);
-    }
-  };
-
+  const checkoutPending = useRef(false);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -399,7 +391,7 @@ const Checkout = () => {
 
     // Validate online payment fields
     if (["bkash","nagad","rocket"].includes(formData.paymentMethod)) {
-      if (!formData.senderNumber || !formData.transactionId) {
+      if (!/^01[3-9]\d{8}$/.test(formData.senderNumber.trim()) || !/^[A-Za-z0-9]{6,30}$/.test(formData.transactionId.trim())) {
         toast.error("সেন্ডার নাম্বার ও ট্রাঞ্জেকশন আইডি দিন");
         return;
       }
@@ -425,6 +417,8 @@ const Checkout = () => {
     }
     setBlockStatus(null);
 
+    if (checkoutPending.current) return;
+    checkoutPending.current = true;
     setLoading(true);
 
     try {
@@ -464,74 +458,79 @@ const Checkout = () => {
         variation_name: cartItemVariationLabel(item),
       }));
 
-      const { error: itemsError } = await api.checkout({ order: orderInput, items: orderItems });
+      await savingCart.current;
+      const { error: itemsError } = await api.checkout({
+        clear_cart: true, session_id: sessionId.current, sender_number: formData.senderNumber, transaction_id: formData.transactionId, order: orderInput, items: orderItems });
 
       if (itemsError) throw itemsError;
 
-      // Mark order as placed for duplicate blocking (localStorage)
-      markOrderPlaced();
+      // Tracking and browser storage must never turn a committed order into a failed checkout.
+      try {
+        // Mark order as placed for duplicate blocking (localStorage)
+        markOrderPlaced();
 
-      await deleteAbandonedCart();
+        const eventId = trackPurchase({
+          order_id: generatedOrderId,
+          total: grandTotal,
+          subtotal: cartTotal,
+          shipping: shippingCost,
+          tax: 0,
+          discount_total: couponDiscount,
+          coupon_code: appliedCoupon?.couponCode,
+          customer_phone: formData.phone,
+          customer_name: formData.name,
+          customer_address: formData.address,
+          customer_city: formData.city,
+          payment_method: formData.paymentMethod,
+          payment_method_title: formData.paymentMethod === 'cod' ? 'ক্যাশ অন ডেলিভারি' : formData.paymentMethod,
+          items: cartItems.map(item => ({
+            product_id: item.product.id,
+            product_name: item.product.name_bn,
+            price: cartItemPrice(item),
+            original_price: item.product.original_price,
+            quantity: item.quantity,
+            variation_name: cartItemVariationLabel(item) || undefined,
+            variation_id: item.variations?.[0]?.id || item.variation?.id,
+            category: item.product.category_id || undefined,
+            stock: item.product.stock,
+            stock_status: item.product.stock > 0 ? 'instock' : 'outofstock',
+          })),
+          customer: {
+            firstName: formData.name,
+            phone: formData.phone,
+            address: formData.address,
+            city: formData.city,
+            country: 'BD',
+          },
+        }, "Website Checkout");
 
-      const eventId = trackPurchase({
-        order_id: generatedOrderId,
-        total: grandTotal,
-        subtotal: cartTotal,
-        shipping: shippingCost,
-        tax: 0,
-        discount_total: couponDiscount,
-        coupon_code: appliedCoupon?.couponCode,
-        customer_phone: formData.phone,
-        customer_name: formData.name,
-        customer_address: formData.address,
-        customer_city: formData.city,
-        payment_method: formData.paymentMethod,
-        payment_method_title: formData.paymentMethod === 'cod' ? 'ক্যাশ অন ডেলিভারি' : formData.paymentMethod,
-        items: cartItems.map(item => ({
-          product_id: item.product.id,
-          product_name: item.product.name_bn,
-          price: cartItemPrice(item),
-          original_price: item.product.original_price,
-          quantity: item.quantity,
-          variation_name: cartItemVariationLabel(item) || undefined,
-          variation_id: item.variations?.[0]?.id || item.variation?.id,
-          category: item.product.category_id || undefined,
-          stock: item.product.stock,
-          stock_status: item.product.stock > 0 ? 'instock' : 'outofstock',
-        })),
-        customer: {
-          firstName: formData.name,
-          phone: formData.phone,
-          address: formData.address,
-          city: formData.city,
-          country: 'BD',
-        },
-      }, "Website Checkout");
+        // Save purchase_event_id for cancellation tracking
+        if (eventId) {
+          const fbp = (document.cookie.match(/(?:^|; )_fbp=([^;]+)/) || [])[1];
+          const fbc = (document.cookie.match(/(?:^|; )_fbc=([^;]+)/) || [])[1];
+          const ttp = (document.cookie.match(/(?:^|; )_ttp=([^;]+)/) || [])[1];
+          const ttclid = (document.cookie.match(/(?:^|; )ttclid=([^;]+)/) || [])[1];
+          const externalId = localStorage.getItem("__fb_external_id") || undefined;
+          await api
+            .from("orders")
+            .update({
+              purchase_event_id: eventId,
+              tracking_data: {
+                fbp: fbp ? decodeURIComponent(fbp) : null,
+                fbc: fbc ? decodeURIComponent(fbc) : null,
+                ttp: ttp ? decodeURIComponent(ttp) : null,
+                ttclid: ttclid ? decodeURIComponent(ttclid) : null,
+                user_agent: navigator.userAgent,
+                external_id: externalId,
+                source_url: window.location.href,
+              },
+            })
+            .eq("id", generatedOrderId);
+        }
 
-      // Save purchase_event_id for cancellation tracking
-      if (eventId) {
-        const fbp = (document.cookie.match(/(?:^|; )_fbp=([^;]+)/) || [])[1];
-        const fbc = (document.cookie.match(/(?:^|; )_fbc=([^;]+)/) || [])[1];
-        const ttp = (document.cookie.match(/(?:^|; )_ttp=([^;]+)/) || [])[1];
-        const ttclid = (document.cookie.match(/(?:^|; )ttclid=([^;]+)/) || [])[1];
-        const externalId = localStorage.getItem("__fb_external_id") || undefined;
-        await api
-          .from("orders")
-          .update({
-            purchase_event_id: eventId,
-            tracking_data: {
-              fbp: fbp ? decodeURIComponent(fbp) : null,
-              fbc: fbc ? decodeURIComponent(fbc) : null,
-              ttp: ttp ? decodeURIComponent(ttp) : null,
-              ttclid: ttclid ? decodeURIComponent(ttclid) : null,
-              user_agent: navigator.userAgent,
-              external_id: externalId,
-              source_url: window.location.href,
-            },
-          })
-          .eq("id", generatedOrderId);
+      } catch (trackingError) {
+        console.warn("Post-checkout tracking unavailable", trackingError);
       }
-
       // Store order details before clearing cart
       const productSummary = cartItems.map(item => {
         const name = cartItemVariationLabel(item)
@@ -551,9 +550,10 @@ const Checkout = () => {
       setOrderPlaced(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
       toast.success(t('checkout.order_success'));
-    } catch (error: any) {
+    } catch (error) {
+      checkoutPending.current = false;
       console.error("Order error:", error);
-      toast.error(t('checkout.order_error'));
+      toast.error(error instanceof Error ? error.message : t('checkout.order_error'));
     } finally {
       setLoading(false);
     }

@@ -73,7 +73,7 @@ assert admin.ok('rpc/has_role',{'_user_id':uid,'_role':'admin'}) is True
 category=uuid.uuid4().hex;product=uuid.uuid4().hex;page=uuid.uuid4().hex
 for table,record in [
     ('categories',{'id':category,'name':'Test','name_bn':'Test','slug':'test-'+suffix}),
-    ('products',{'id':product,'name':'Test','name_bn':'Test','slug':'test-'+suffix,'price':100,'category_id':category,'cost_price':17}),
+    ('products',{'id':product,'name':'Test','name_bn':'Test','slug':'test-'+suffix,'price':100,'category_id':category,'cost_price':17,'stock':100}),
     ('sales_pages',{'id':page,'title':'Test','slug':'test-'+suffix,'hero_headline':'Heading','offer_price':100,'product_id':product,'is_active':True,'show_hero_section':True,'template_styles':{'hero':{'design':'01'}}}),
 ]:dbquery(admin,table,'insert',values=record)
 listing=dbquery(anonymous,'products',select='*, categories(*)')['data']
@@ -178,7 +178,13 @@ items=[{'product_id':product,'quantity':1,'variation_ids':[]}]
 wrong={**order,'total_amount':1}
 assert guest.request('checkout',{'order':wrong,'items':items})[0]==409
 assert dbquery(admin,'orders',count='exact',head=True)['count']==0
-assert guest.ok('checkout',{'order':order,'items':items,'sales_page_id':page})['total_amount']==160
+guest.ok('rpc/save_abandoned_cart',abandoned)
+assert guest.request('checkout',{'order':{**order,'payment_method':'bkash'},'items':items})[0]==400
+assert guest.request('checkout',{'order':{**order,'total_amount':10160},'items':[{**items[0],'quantity':101}]})[0]==409
+assert guest.ok('checkout',{'order':order,'items':items,'sales_page_id':page,'session_id':abandoned['_session_id']})['total_amount']==160
+assert dbquery(admin,'abandoned_carts',select='*')['data']==[]
+assert database.execute('SELECT stock FROM products WHERE id=?',(product,)).fetchone()[0]==99
+report('stock limit, payment validation and transactional abandoned cart cleanup')
 assert dbquery(guest,'orders',select='*',filters=[eq('id',order_id)])['data'][0]['customer_name']=='Test'
 assert dbquery(anonymous,'orders',select='*',filters=[eq('id',order_id)])['data']==[]
 assert len(dbquery(guest,'order_items',select='*',filters=[eq('order_id',order_id)])['data'])==1
@@ -198,13 +204,15 @@ report('coupon consumption is atomic and single-use')
 # Multi-group server pricing and signed-in order ownership.
 assert customer.request('checkout',{'order':{**order,'id':str(uuid.uuid4())},'items':[{'product_id':product,'quantity':1,'variation_ids':[v1]}]})[0]==400
 signed_id=str(uuid.uuid4())
-customer.ok('checkout',{'order':{**order,'id':signed_id},'items':[{'product_id':product,'quantity':1,'variation_ids':[v1,v2]}]})
+customer.ok('checkout',{'clear_cart':True,'order':{**order,'id':signed_id},'items':[{'product_id':product,'quantity':1,'variation_ids':[v1,v2]}]})
+assert dbquery(customer,'cart_items',select='*')['data']==[]
 assert dbquery(customer,'orders',select='*',filters=[eq('id',signed_id)])['data'][0]['user_id']==customer_id
 assert dbquery(anonymous,'orders',select='*',filters=[eq('id',signed_id)])['data']==[]
 # Server-owned spin outcome and per-phone limits.
 dbquery(admin,'site_settings','upsert',values={'setting_key':'spin_enabled','setting_value':'true'},onConflict='setting_key')
 offer_id=uuid.uuid4().hex
 dbquery(admin,'spin_offers','insert',values={'id':offer_id,'offer_text':'Test discount','discount_type':'fixed','discount_value':10,'probability':1,'is_active':True})
+assert guest.request('rpc/spin',{'name':' ','phone':'01700000003'})[0]==400
 spin=guest.ok('rpc/spin',{'name':'Local test','phone':'01700000003'})
 assert spin['offer']['id']==offer_id and spin['coupon_code'].startswith('SPN-')
 assert guest.ok('rpc/get_spin_coupon',{'_code':spin['coupon_code']})[0]['discount_value']==10
@@ -221,9 +229,34 @@ dbquery(moderator,'spin_entries','update',values={'status':'contacted'},filters=
 assert moderator.request('database',{'table':'spin_entries','action':'update','values':{'discount_value':999},'filters':[eq('id',spin_row['id'])]})[0]==403
 report('moderator role isolation and restricted spin-entry status changes')
 
+guest.ok('rpc/save_abandoned_cart',abandoned)
+cart_id=dbquery(admin,'abandoned_carts',select='id')['data'][0]['id']
+manual={'order':{**order,'id':str(uuid.uuid4()),'total_amount':150},'items':items,'abandoned_id':cart_id,'manual_discount':10}
+assert guest.request('checkout',manual)[0]==403
+admin.ok('checkout',manual)
+assert admin.request('checkout',{**manual,'order':{**manual['order'],'id':str(uuid.uuid4())}})[0]==409
+assert dbquery(admin,'abandoned_carts',select='*')['data']==[]
+report('staff cart conversion and duplicate conversion prevention')
+phone_order={**order,'id':str(uuid.uuid4()),'shipping_cost':60}
+admin.ok('checkout',{'order':phone_order,'items':items,'manual':True})
+def on_hand():
+    return database.execute('SELECT stock FROM products WHERE id=?',(product,)).fetchone()[0]
+initial=on_hand()
+line={'product_id':product,'product_name':'Test','product_price':100,'quantity':2}
+edit={**phone_order,'items':[line]}
+assert guest.request('rpc/edit_order',edit)[0]==403
+admin.ok('rpc/edit_order',edit)
+assert on_hand()==initial-1
+assert admin.request('rpc/edit_order',{**edit,'items':[{**line,'quantity':500}]})[0]==409
+assert on_hand()==initial-1
+assert database.execute('SELECT quantity FROM order_items WHERE order_id=?',(phone_order['id'],)).fetchone()==(2,)
+for status,expected in [('cancelled',initial+1),('cancelled',initial+1),('pending',initial-1)]:
+    dbquery(admin,'orders','update',values={'status':status},filters=[eq('id',phone_order['id'])])
+    assert on_hand()==expected
+report('manual order edits, stock rollback, cancellation and reopening')
 # Read-only staff aggregates are accurate beyond client row limits.
 free_id=uuid.uuid4().hex
-dbquery(admin,'products','insert',values={'id':free_id,'name':'Free','name_bn':'Free','slug':free_id,'price':0,'shipping_inside_dhaka':0})
+dbquery(admin,'products','insert',values={'id':free_id,'name':'Free','name_bn':'Free','slug':free_id,'price':0,'stock':1,'shipping_inside_dhaka':0})
 guest.ok('checkout',{'order':{**order,'id':str(uuid.uuid4()),'total_amount':0},'items':[{'product_id':free_id,'quantity':1}]})
 guest.ok('checkout',{'order':{**order,'id':str(uuid.uuid4()),'total_amount':3060},'items':[{'product_id':product,'quantity':1} for _ in range(30)]})
 periods={'today':'2000-01-01T00:00:00.000Z','week':'2000-01-01T00:00:00.000Z','month':'2000-01-01T00:00:00.000Z'}

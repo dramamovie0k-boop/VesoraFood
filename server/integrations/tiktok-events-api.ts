@@ -49,7 +49,7 @@ interface TtPayload {
     ttclid?: string;
     locale?: string;
   };
-  custom_data?: Record<string, any>;
+  custom_data?: Record<string, unknown>;
 }
 
 export async function handle(req: Request, env: Env): Promise<Response> {
@@ -90,7 +90,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     }
 
     const u = payload.user_data || {};
-    const user: Record<string, any> = {};
+    const user: Record<string, unknown> = {};
     if (u.email) user.email = await sha256(u.email);
     if (u.phone) user.phone = await sha256(u.phone.replace(/\D/g, ""));
     if (u.first_name) user.first_name = await sha256(u.first_name);
@@ -109,7 +109,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
 
     // Build properties (TikTok schema)
     const cd = payload.custom_data || {};
-    const properties: Record<string, any> = {};
+    const properties: Record<string, unknown> = {};
     if (cd.currency) properties.currency = String(cd.currency).toUpperCase().slice(0, 3);
     if (cd.value !== undefined) {
       const n = Number(cd.value);
@@ -119,7 +119,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (cd.content_name) properties.content_name = cd.content_name;
     if (cd.content_category) properties.content_category = cd.content_category;
     if (cd.content_id) properties.content_id = String(cd.content_id);
-    if (Array.isArray(cd.content_ids)) properties.content_ids = cd.content_ids.map((x: any) => String(x));
+    if (Array.isArray(cd.content_ids)) properties.content_ids = cd.content_ids.map((x) => String(x));
     if (cd.description) properties.description = String(cd.description);
     if (cd.brand) properties.brand = String(cd.brand);
     if (cd.order_id) properties.order_id = cd.order_id;
@@ -128,7 +128,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (cd.status) properties.status = cd.status;
 
     if (Array.isArray(cd.contents)) {
-      properties.contents = cd.contents.map((c: any) => ({
+      properties.contents = cd.contents.map((c) => ({
         content_id: String(c.id ?? c.content_id ?? ""),
         content_name: c.item_name || c.content_name,
         content_category: c.item_category || c.content_category,
@@ -144,7 +144,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
 
     const ttEventName = EVENT_MAP[payload.event_name] || payload.event_name;
 
-    const event: Record<string, any> = {
+    const event: Record<string, unknown> = {
       event: ttEventName,
       event_time: Math.floor(Date.now() / 1000),
       event_id: payload.event_id,
@@ -156,7 +156,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       },
     };
 
-    const body: Record<string, any> = {
+    const body: Record<string, unknown> = {
       event_source: "web",
       event_source_id: cfg.tiktok_pixel_id,
       data: [event],

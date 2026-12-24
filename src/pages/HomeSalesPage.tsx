@@ -20,7 +20,7 @@ const DefaultHome = () => {
         .eq("is_active", true)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return (data || []) as any[];
+      return (data || []);
     },
   });
   const { getSetting } = useSiteSettings();

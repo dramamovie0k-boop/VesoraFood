@@ -36,7 +36,7 @@ only by the setup/configuration scripts and belongs in secure environment settin
 - `cloudflare/schema.json`: allowlisted logical columns, types and relationships
   used by the backend query compiler.
 
-There are 25 application tables, five backend authentication/ownership/rate-limit
+There are 25 application tables, six backend inventory/authentication/ownership/rate-limit
   tables, and a public approved-reviews view. Migration ledger tables are separate.
 The physical `sales_pages` table keeps identifiers, lookup fields, prices,
 activation, timestamps and template settings in columns; the remaining content
@@ -245,3 +245,15 @@ retaining historical names, quantities and prices. Existing order rows are
 copied intact; deleting an order still removes its own detail rows. Schema
 validation also compares column types/primary keys and foreign-key delete rules.
 A populated local migration check preserved all 34 existing test order items.
+
+### Inventory and checkout
+
+Apply 0007_order_inventory.sql before deploying the checkout update. Set the
+product stock to the number of units available for sale. Zero prevents a new
+sale. Linked variations share the parent product inventory. Standalone sales
+pages without a linked product have no inventory to reserve.
+
+New order lines reserve stock within the order transaction. Cancelling an order
+releases the reservation. Reopening it requires sufficient stock. Older orders
+have no reservation until their lines are replaced by a staff edit. Mobile
+payment references still require manual verification before dispatch.

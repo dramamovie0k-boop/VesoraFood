@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 
 interface FeatureVariantProps {
   page: SalesPage;
-  colors: any;
+  colors: Record<string, string>;
   isLightTheme: boolean;
 }
 

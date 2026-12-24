@@ -31,7 +31,7 @@ const TikTokPixelLoader = () => {
     captureTtclid();
     const externalId = getOrCreateExternalId();
 
-    if (!(window as any).ttq?.load) {
+    if (!window.ttq?.load) {
 
       /* eslint-disable */
       (function (w: any, d: any, t: any) {
@@ -71,25 +71,25 @@ const TikTokPixelLoader = () => {
       })(window, document, "ttq");
       /* eslint-enable */
     }
-    if (!(window as any).ttq._i?.[pixelId]) (window as any).ttq.load(pixelId);
+    if (!window.ttq._i?.[pixelId]) window.ttq.load(pixelId);
 
     // Identify with persisted user for advanced matching
     try {
       const u = getPersistedUser();
-      const ident: Record<string, any> = { external_id: externalId };
+      const ident: Record<string, unknown> = { external_id: externalId };
       if (u.email) ident.email = u.email;
       if (u.phone) ident.phone_number = u.phone;
-      (window as any).ttq?.identify(ident);
-    } catch {}
+      window.ttq?.identify(ident);
+    } catch { /* Optional browser feature unavailable. */ }
 
-    const onUserUpdated = (e: any) => {
+    const onUserUpdated = (e: CustomEvent) => {
       try {
         const u = e?.detail || {};
-        const ident: Record<string, any> = { external_id: externalId };
+        const ident: Record<string, unknown> = { external_id: externalId };
         if (u.email) ident.email = u.email;
         if (u.phone) ident.phone_number = u.phone;
-        (window as any).ttq?.identify(ident);
-      } catch {}
+        window.ttq?.identify(ident);
+      } catch { /* Optional browser feature unavailable. */ }
     };
     window.addEventListener("fb-user-updated", onUserUpdated);
     return () => window.removeEventListener("fb-user-updated", onUserUpdated);

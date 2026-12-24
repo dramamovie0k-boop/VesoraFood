@@ -96,6 +96,14 @@ const OrderSuccess = () => {
     );
   }
 
+  if (!orderId || orderDetails?.id !== orderId) {
+    return <main className="min-h-screen grid place-content-center gap-4 text-center p-6">
+      <h1 className="text-xl font-semibold">অর্ডারটি যাচাই করা যায়নি</h1>
+      <p>আবার অর্ডার করার আগে আপনার অর্ডার তালিকা দেখুন বা দোকানে যোগাযোগ করুন।</p>
+      <a className="underline" href="/orders">আমার অর্ডার</a>
+    </main>;
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #1a0f36, #2e1a5b, #1a0f36)' }}>
       <div className="w-full max-w-[600px]">

@@ -16,7 +16,7 @@ import { Plus, Pencil, Trash2, Upload, Image, Video, Type, ShoppingBag, MousePoi
 import { toast } from "sonner";
 import { format } from "date-fns";
 
-const SECTION_TYPES: { type: BlogSectionType; label: string; icon: any }[] = [
+const SECTION_TYPES: { type: BlogSectionType; label: string; icon: import("lucide-react").LucideIcon }[] = [
   { type: "text", label: "টেক্সট", icon: Type },
   { type: "image", label: "ইমেজ", icon: Image },
   { type: "gallery", label: "গ্যালারি", icon: Images },
@@ -255,7 +255,7 @@ const AdminBlogs = () => {
       const url = await handleImageUpload(file);
       setForm((f) => ({ ...f, featured_image: url }));
       toast.success("ইমেজ আপলোড হয়েছে");
-    } catch (err: any) {
+    } catch (err) {
       toast.error(err.message || "আপলোড ব্যর্থ");
     }
   };
@@ -300,7 +300,7 @@ const AdminBlogs = () => {
       const url = await handleImageUpload(file);
       updateSection(sectionId, { image_url: url });
       toast.success("ইমেজ আপলোড হয়েছে");
-    } catch (err: any) {
+    } catch (err) {
       toast.error(err.message);
     }
   };
@@ -317,7 +317,7 @@ const AdminBlogs = () => {
       }
       updateSection(sectionId, { images: [...existing, ...urls] });
       toast.success(`${urls.length}টি ইমেজ আপলোড হয়েছে`);
-    } catch (err: any) {
+    } catch (err) {
       toast.error(err.message);
     } finally {
       setUploading(false);
@@ -330,7 +330,7 @@ const AdminBlogs = () => {
       return;
     }
     const slug = form.slug || generateSlug(form.title || form.title_bn);
-    const payload: any = {
+    const payload: Record<string, unknown> = {
       title: form.title || form.title_bn,
       title_bn: form.title_bn,
       slug,
@@ -349,7 +349,7 @@ const AdminBlogs = () => {
       }
       setDialogOpen(false);
       resetForm();
-    } catch (e: any) {
+    } catch (e) {
       toast.error(e.message || "ত্রুটি হয়েছে");
     }
   };
@@ -359,7 +359,7 @@ const AdminBlogs = () => {
     try {
       await deleteBlog.mutateAsync(id);
       toast.success("ব্লগ ডিলিট হয়েছে");
-    } catch (e: any) {
+    } catch (e) {
       toast.error(e.message);
     }
   };
@@ -491,7 +491,7 @@ const AdminBlogs = () => {
                   color: sectionStyle.color || undefined,
                   backgroundColor: sectionStyle.backgroundColor || undefined,
                   fontSize: sectionStyle.fontSize || undefined,
-                  textAlign: (sectionStyle.textAlign as any) || undefined,
+                  textAlign: (sectionStyle.textAlign as React.CSSProperties["textAlign"]) || undefined,
                   padding: sectionStyle.padding || undefined,
                   borderRadius: sectionStyle.borderRadius || undefined,
                   fontFamily: "'Baloo Da Digits', 'Hind Siliguri', sans-serif",

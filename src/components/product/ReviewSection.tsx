@@ -59,7 +59,7 @@ const ReviewSection = ({ productId, productName, totalReviews, averageRating, em
       setName("");
       setReviewText("");
       setRating(5);
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || t('review.error'));
     }
   };

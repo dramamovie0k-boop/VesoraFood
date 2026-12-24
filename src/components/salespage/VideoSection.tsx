@@ -15,7 +15,7 @@ const VideoSection = ({ page }: VideoSectionProps) => {
   if (!page.video_url) return null;
 
   const getYoutubeId = (url: string) => {
-    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
     return match ? match[1] : null;
   };
 

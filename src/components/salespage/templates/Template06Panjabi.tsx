@@ -510,7 +510,7 @@ const Template06Panjabi = ({ page }: TemplateProps) => {
     if (!page.show_video_section || !page.video_url) return null;
 
     const getYoutubeId = (url: string) => {
-      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
       return match ? match[1] : null;
     };
 
@@ -934,7 +934,7 @@ const Template06Panjabi = ({ page }: TemplateProps) => {
       const handleTouchMove = (e: React.TouchEvent) => { touchEndX.current = e.targetTouches[0].clientX; };
       const handleTouchEnd = () => {
         const diff = touchStartX.current - touchEndX.current;
-        if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+        if (Math.abs(diff) > 50) { if (diff > 0) nextSlide(); else prevSlide(); }
       };
 
       if (reviews.length === 0) return null;
@@ -981,7 +981,7 @@ const Template06Panjabi = ({ page }: TemplateProps) => {
     };
 
     const getYoutubeId = (url: string) => {
-      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
       return match ? match[1] : null;
     };
 
@@ -1115,19 +1115,19 @@ const Template06Panjabi = ({ page }: TemplateProps) => {
   // EXTRA SECTIONS — Template 05 Style (glassmorphism cards)
   // ══════════════════════════════════════════════
   const renderExtraSection = (sectionNum: 1 | 2 | 3) => {
-    const heading = (page as any)[`extra_section_${sectionNum}_heading`] || '';
+    const heading = page[`extra_section_${sectionNum}_heading`] || '';
 
     const points: string[] = [];
     for (let i = 1; i <= 6; i++) {
-      const point = (page as any)[`extra_section_${sectionNum}_point_${i}`];
+      const point = page[`extra_section_${sectionNum}_point_${i}`];
       if (point) points.push(point);
     }
-    const jsonPoints = (page as any)[`extra_section_${sectionNum}_points`];
+    const jsonPoints = page[`extra_section_${sectionNum}_points`];
     if (Array.isArray(jsonPoints)) {
       jsonPoints.forEach((p: string) => { if (p && !points.includes(p)) points.push(p); });
     }
 
-    const showSection = (page as any)[`show_extra_section_${sectionNum}`];
+    const showSection = page[`show_extra_section_${sectionNum}`];
     if (!showSection || (!heading && points.length === 0)) return null;
 
     return (

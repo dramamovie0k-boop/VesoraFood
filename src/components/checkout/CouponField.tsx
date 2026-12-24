@@ -1,3 +1,4 @@
+import { couponDiscountFor } from "@/lib/couponDiscount";
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Tag, Check, X, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -98,7 +99,7 @@ const CouponField = ({ cartTotal, onApply, appliedCoupon, accentColor, labels }:
                   <p className="text-xs text-emerald-600">
                     {appliedCoupon.discountType === "free_shipping" 
                        ? labels?.freeShipping ?? "ফ্রি শিপিং! 🚚"
-                       : `${labels?.discount ?? "ছাড়:"} ৳${appliedCoupon.discountAmount}`}
+                       : `${labels?.discount ?? "ছাড়:"} ৳${couponDiscountFor(cartTotal, appliedCoupon)}`}
                   </p>
                 </div>
               </div>

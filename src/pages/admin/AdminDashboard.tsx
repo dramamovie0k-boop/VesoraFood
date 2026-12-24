@@ -228,7 +228,7 @@ const AdminDashboard = () => {
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {recentOrders.slice(0, 5).map((order: any) => {
+                    {recentOrders.slice(0, 5).map((order) => {
                       const status = statusMap[order.status] || statusMap.pending;
                       return (
                         <Link

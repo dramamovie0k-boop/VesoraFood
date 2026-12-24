@@ -1,3 +1,4 @@
+import { couponDiscountFor } from "@/lib/couponDiscount";
 import { imageVariant } from "@/lib/responsiveImage";
 import { persistUser } from "@/lib/fbTracking";
 import { salesPlainText } from '@/lib/salesRichText';
@@ -141,13 +142,13 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
   }, [formData.name, formData.phone, formData.district, formData.thana]);
 
   const validatePhone = (phone: string): boolean => {
-    const cleaned = phone.replace(/[\s\-\(\)]/g, "");
+    const cleaned = phone.replace(/[\s\-()]/g, "");
     const bdPattern = /^(?:\+?88)?01[3-9]\d{8}$/;
     return bdPattern.test(cleaned);
   };
 
   const normalizePhone = (phone: string): string => {
-    let cleaned = phone.replace(/[\s\-\(\)]/g, "");
+    let cleaned = phone.replace(/[\s\-()]/g, "");
     if (cleaned.startsWith("+88")) cleaned = cleaned.slice(3);
     if (cleaned.startsWith("88")) cleaned = cleaned.slice(2);
     return cleaned;
@@ -179,7 +180,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
     queryFn: async () => {
       const { data, error } = await api.from("products").select("*").in("id", linkedIds);
       if (error) throw error;
-      return linkedIds.map(id => data?.find(p => p.id === id)).filter(Boolean) as any[];
+      return linkedIds.map(id => data?.find(p => p.id === id)).filter(Boolean);
     },
   });
   const [selectedQty, setSelectedQty] = useState<Record<string, number>>({});
@@ -199,7 +200,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
   });
   const changeQty = (id: string, delta: number) => setSelectedQty(prev => prev[id] ? { ...prev, [id]: Math.max(1, prev[id] + delta) } : prev);
 
-  const productLabel = (p: any) => p?.name_bn || p?.name || page.offer_details || page.title;
+  const productLabel = (p: Partial<import("@/types").Product>) => p?.name_bn || p?.name || page.offer_details || page.title;
   const orderItems = isMultiProduct && linkedProducts.length
     ? linkedProducts.filter(p => selectedQty[p.id]).map(p => {
         const variationsForItem = p.id === page.product_id ? selectedVariations : [];
@@ -225,7 +226,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
       }];
   const showVariations = !isMultiProduct || !!selectedQty[page.product_id || ""];
 
-  const shippingFor = (p: any) => {
+  const shippingFor = (p: Partial<import("@/types").Product>) => {
     if (p?.free_shipping) return 0;
     if (isDhaka && p?.shipping_inside_dhaka != null) return Number(p.shipping_inside_dhaka);
     if (!isDhaka && p?.shipping_outside_dhaka != null) return Number(p.shipping_outside_dhaka);
@@ -234,17 +235,21 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
   const shippingCost = orderItems.length ? Math.max(...orderItems.map(i => shippingFor(i.product))) : 0;
 
    const subtotal = orderItems.reduce((s, i) => s + i.price * i.quantity, 0);
-  const couponDiscount = appliedCoupon?.discountAmount || 0;
+  const couponDiscount = couponDiscountFor(subtotal, appliedCoupon);
   const effectiveShipping = appliedCoupon?.discountType === "free_shipping" ? 0 : shippingCost;
   const total = Math.max(0, subtotal - couponDiscount) + effectiveShipping;
 
   // Abandoned cart tracking - save when phone is valid
+  const cartSnapshot = JSON.stringify(orderItems.map(i => ({
+    product_id: i.product_id, product_name: i.product_name, price: i.price, quantity: i.quantity,
+  })));
+  const savingCart = useRef(Promise.resolve());
   const saveAbandonedCart = useCallback(async (phone: string) => {
     const normalizedPhone = normalizePhone(phone);
-    if (!normalizedPhone || normalizedPhone.length !== 11 || orderItems.length === 0) return;
+    if (!normalizedPhone || normalizedPhone.length !== 11 || cartSnapshot === "[]") return;
 
     const cartData = {
-      items: orderItems.map(i => ({ product_id: i.product_id, product_name: i.product_name, price: i.price, quantity: i.quantity })),
+      items: JSON.parse(cartSnapshot),
       total: total,
       form: {
         name: formData.name,
@@ -260,7 +265,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
       const { error } = await api.rpc("save_abandoned_cart", {
         _session_id: sessionId.current,
         _customer_phone: normalizedPhone,
-        _cart_data: cartData as any,
+        _cart_data: cartData,
         _checkout_step: "sales_page_checkout",
       });
 
@@ -270,31 +275,21 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
     } catch (error) {
       console.error("Error saving abandoned cart:", error);
     }
-  }, [JSON.stringify(orderItems.map(i => [i.product_id, i.price, i.quantity])), page.title, total, formData, user?.id, page.template_styles?.checkout]);
+  }, [cartSnapshot, page.title, total, formData, page.template_styles?.checkout]);
 
   // Effect to save abandoned cart when phone changes
   useEffect(() => {
+    if (isSubmitting) return;
     if (validatePhone(formData.phone)) {
       const timeoutId = setTimeout(() => {
-        saveAbandonedCart(formData.phone);
+        savingCart.current = savingCart.current.then(() => saveAbandonedCart(formData.phone));
       }, 500); // Debounce 500ms
       return () => clearTimeout(timeoutId);
     }
-  }, [formData.phone, formData.name, formData.address, saveAbandonedCart]);
+  }, [isSubmitting, formData.phone, formData.name, formData.address, saveAbandonedCart]);
 
-  // Delete abandoned cart when order is placed
-  const deleteAbandonedCart = async () => {
-    try {
-      const normalizedPhone = normalizePhone(formData.phone);
-      await api.rpc("remove_abandoned_cart", {
-        _session_id: sessionId.current,
-        _customer_phone: normalizedPhone,
-      });
-    } catch (error) {
-      console.error("Error deleting abandoned cart:", error);
-    }
-  };
 
+  const checkoutPending = useRef(false);
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -333,6 +328,8 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
       trackStandardEvent("AddPaymentInfo", { currency: "BDT", value: total, _user: { phone: formData.phone, firstName: formData.name } });
     }
 
+    if (checkoutPending.current) return;
+    checkoutPending.current = true;
     setIsSubmitting(true);
 
     try {
@@ -340,7 +337,9 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
       const extraOrderData = checkoutExtraOrderData(page.template_styles?.checkout, formData, formData.address);
 
       const generatedOrderId = crypto.randomUUID();
+      await savingCart.current;
       const { error: orderError } = await api.checkout({
+        session_id: sessionId.current, sender_number: senderNumber, transaction_id: transactionId,
         sales_page_id: page.id,
         order: {
           id: generatedOrderId,
@@ -366,71 +365,74 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
       });
       if (orderError) throw orderError;
 
-      // Mark order as placed for duplicate blocking (localStorage)
-      markOrderPlaced();
+      // Tracking and browser storage must never turn a committed order into a failed checkout.
+      try {
+        // Mark order as placed for duplicate blocking (localStorage)
+        markOrderPlaced();
 
-      // Delete abandoned cart after successful order
-      await deleteAbandonedCart();
-
-      // Track Purchase event for Facebook Pixel / GA4
-      const eventId = trackPurchase(
-        {
-          order_id: generatedOrderId,
-          total: total,
-          shipping: shippingCost,
-          items: orderItems.map(i => ({
-            product_id: i.product_id,
-            product_name: i.product_name,
-            price: i.price,
-            quantity: i.quantity,
-            variation_name: i.variation_name || undefined,
-          })),
-          customer_name: formData.name,
-          customer_phone: formData.phone,
-          customer_address: extraOrderData.address,
-          customer_city: formData.district || formData.thana || undefined,
-          customer: {
-            firstName: formData.name,
-            phone: formData.phone,
-            city: formData.district || formData.thana || undefined,
-            state: formData.district || undefined,
-            address: extraOrderData.address,
-            country: "BD",
-          } as any,
-        },
-        page.title
-      );
-
-      // Save purchase_event_id for cancellation tracking
-      if (eventId) {
-        const fbp = (document.cookie.match(/(?:^|; )_fbp=([^;]+)/) || [])[1];
-        const fbc = (document.cookie.match(/(?:^|; )_fbc=([^;]+)/) || [])[1];
-        const ttp = (document.cookie.match(/(?:^|; )_ttp=([^;]+)/) || [])[1];
-        const ttclid = (document.cookie.match(/(?:^|; )ttclid=([^;]+)/) || [])[1];
-        const externalId = localStorage.getItem("__fb_external_id") || undefined;
-        await api
-          .from("orders")
-          .update({
-            purchase_event_id: eventId,
-            tracking_data: {
-              fbp: fbp ? decodeURIComponent(fbp) : null,
-              fbc: fbc ? decodeURIComponent(fbc) : null,
-              ttp: ttp ? decodeURIComponent(ttp) : null,
-              ttclid: ttclid ? decodeURIComponent(ttclid) : null,
-              user_agent: navigator.userAgent,
-              external_id: externalId,
-              source_url: window.location.href,
+        // Track Purchase event for Facebook Pixel / GA4
+        const eventId = trackPurchase(
+          {
+            order_id: generatedOrderId,
+            total: total,
+            shipping: effectiveShipping,
+            items: orderItems.map(i => ({
+              product_id: i.product_id,
+              product_name: i.product_name,
+              price: i.price,
+              quantity: i.quantity,
+              variation_name: i.variation_name || undefined,
+            })),
+            customer_name: formData.name,
+            customer_phone: formData.phone,
+            customer_address: extraOrderData.address,
+            customer_city: formData.district || formData.thana || undefined,
+            customer: {
+              firstName: formData.name,
+              phone: formData.phone,
+              city: formData.district || formData.thana || undefined,
+              state: formData.district || undefined,
+              address: extraOrderData.address,
+              country: "BD",
             },
-          })
-          .eq("id", generatedOrderId);
+          },
+          page.title
+        );
+
+        // Save purchase_event_id for cancellation tracking
+        if (eventId) {
+          const fbp = (document.cookie.match(/(?:^|; )_fbp=([^;]+)/) || [])[1];
+          const fbc = (document.cookie.match(/(?:^|; )_fbc=([^;]+)/) || [])[1];
+          const ttp = (document.cookie.match(/(?:^|; )_ttp=([^;]+)/) || [])[1];
+          const ttclid = (document.cookie.match(/(?:^|; )ttclid=([^;]+)/) || [])[1];
+          const externalId = localStorage.getItem("__fb_external_id") || undefined;
+          await api
+            .from("orders")
+            .update({
+              purchase_event_id: eventId,
+              tracking_data: {
+                fbp: fbp ? decodeURIComponent(fbp) : null,
+                fbc: fbc ? decodeURIComponent(fbc) : null,
+                ttp: ttp ? decodeURIComponent(ttp) : null,
+                ttclid: ttclid ? decodeURIComponent(ttclid) : null,
+                user_agent: navigator.userAgent,
+                external_id: externalId,
+                source_url: window.location.href,
+              },
+            })
+            .eq("id", generatedOrderId);
+        }
+
+        localStorage.setItem("checkoutFormData", JSON.stringify({ ...formData, ...enabledCheckoutExtraValues(page.template_styles?.checkout, formData), additionalInfo: '' }));
+
+      } catch (trackingError) {
+        console.warn("Post-checkout tracking unavailable", trackingError);
       }
-
-      localStorage.setItem("checkoutFormData", JSON.stringify({ ...formData, ...enabledCheckoutExtraValues(page.template_styles?.checkout, formData), additionalInfo: '' }));
-
        toast.success(text("orderSuccess", "অর্ডার সফল হয়েছে!"));
       window.scrollTo({ top: 0 });
       navigate(`/lp-order-success?orderId=${generatedOrderId}`);
-    } catch (err: any) {
+    } catch (err) {
+      checkoutPending.current = false;
       console.error("Order error:", err);
        toast.error(err.message || text("orderError", "অর্ডার করতে সমস্যা হয়েছে"));
     } finally {
@@ -460,7 +462,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
   const productBlock = isMultiProduct && linkedProducts.length > 0 ? (
           <div className={cn("checkout-product py-3 space-y-2", !productsBelowPayment && "px-4 border-b border-white/10")}>
             <p className="checkout-products-heading text-sm font-semibold text-white">{renderSalesText(text("productsHeading", "আপনার পছন্দের প্রোডাক্ট সিলেক্ট করুন"))}</p>
-            {renderSalesText(linkedProducts.map((p: any) => {
+            {renderSalesText(linkedProducts.map((p) => {
               const selected = !!selectedQty[p.id];
               const img = p.image_url || p.images?.[0];
               return (

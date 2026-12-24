@@ -1,5 +1,5 @@
 import { usePixelTracking } from "@/hooks/usePixelTracking";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Filter, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,12 +27,12 @@ const Products = () => {
   const { data: categories = [] } = useCategories();
   const { t, language } = useLanguage();
 
-  const PRICE_RANGES = [
+  const PRICE_RANGES = useMemo(() => [
     { id: "all", label: t('products.all_prices'), min: 0, max: Infinity },
     { id: "0-500", label: t('products.price_0_500'), min: 0, max: 500 },
     { id: "500-1000", label: t('products.price_500_1000'), min: 500, max: 1000 },
     { id: "1000+", label: t('products.price_1000_plus'), min: 1000, max: Infinity },
-  ];
+  ], [t]);
 
   const [filteredProducts, setFilteredProducts] = useState(products);
   const [priceRange, setPriceRange] = useState("all");
@@ -55,7 +55,7 @@ const Products = () => {
     }
     result.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     setFilteredProducts(result);
-  }, [products, searchQuery, priceRange, language]);
+  }, [products, searchQuery, priceRange, language, PRICE_RANGES]);
 
   const handleCategoryChange = (slug: string) => {
     if (slug === "all") {
@@ -78,7 +78,7 @@ const Products = () => {
   const selectedCategory = categories.find((c) => c.slug === categorySlug);
   const hasActiveFilters = categorySlug || priceRange !== "all" || searchQuery;
 
-  const getCatDisplayName = (cat: any) => language === 'en' ? (cat.name || cat.name_bn) : cat.name_bn;
+  const getCatDisplayName = (cat: import("@/types").Category) => language === 'en' ? (cat.name || cat.name_bn) : cat.name_bn;
 
   const FilterSidebar = ({ className = "" }: { className?: string }) => (
     <div className={`bg-card rounded-lg border border-border p-4 ${className}`}>

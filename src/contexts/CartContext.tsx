@@ -78,47 +78,49 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   // Load cart from localStorage or database
   useEffect(() => {
+    let stale = false;
+    const loadCartFromDB = async () => {
+      if (!user) return;
+
+      setLoading(true);
+      const { data, error } = await api
+        .from("cart_items")
+        .select("*, products(*)")
+        .eq("user_id", user.id);
+
+      if (stale) return;
+      if (error) {
+        console.error("Error loading cart:", error);
+      } else if (data) {
+        const ids = [...new Set(data.filter(item => Array.isArray(item.variation_ids) && item.variation_ids.length).map(item => item.product_id))];
+        const variations = ids.length
+          ? (await api.from("product_variations").select("*").in("product_id", ids)).data ?? []
+          : [];
+        const items: LocalCartItem[] = data.filter(item => item.products).map((item) => {
+          const selected = (Array.isArray(item.variation_ids) ? item.variation_ids : []).map((id: string) => variations.find(v => v.id === id)).filter(Boolean);
+          return { product: item.products, quantity: item.quantity, variations: selected, variation: selected[0] };
+        });
+        if (stale) return;
+        setCartItems(items);
+      }
+      setLoading(false);
+    };
     if (user) {
       loadCartFromDB();
     } else {
-      loadCartFromLocal();
+      setLoading(false);
+      try {
+        const saved = JSON.parse(localStorage.getItem("cart") || "[]");
+        setCartItems(Array.isArray(saved) ? saved : []);
+      } catch {
+        setCartItems([]);
+      }
     }
+    return () => { stale = true; };
   }, [user]);
-
-  const loadCartFromLocal = () => {
-    const saved = localStorage.getItem("cart");
-    if (saved) {
-      setCartItems(JSON.parse(saved));
-    }
-  };
 
   const saveCartToLocal = (items: LocalCartItem[]) => {
     localStorage.setItem("cart", JSON.stringify(items));
-  };
-
-  const loadCartFromDB = async () => {
-    if (!user) return;
-    
-    setLoading(true);
-    const { data, error } = await api
-      .from("cart_items")
-      .select("*, products(*)")
-      .eq("user_id", user.id);
-
-    if (error) {
-      console.error("Error loading cart:", error);
-    } else if (data) {
-      const ids = [...new Set(data.filter(item => item.variation_ids?.length).map(item => item.product_id))];
-      const variations = ids.length
-        ? (await api.from("product_variations").select("*").in("product_id", ids)).data ?? []
-        : [];
-      const items: LocalCartItem[] = data.map((item: any) => {
-        const selected = (item.variation_ids || []).map((id: string) => variations.find(v => v.id === id)).filter(Boolean);
-        return { product: item.products, quantity: item.quantity, variations: selected, variation: selected[0] };
-      });
-      setCartItems(items);
-    }
-    setLoading(false);
   };
 
   const syncToDatabase = async (items: LocalCartItem[]) => {
@@ -212,10 +214,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const clearCart = () => {
     setCartItems([]);
-    if (user) {
-      api.from("cart_items").delete().eq("user_id", user.id);
-    } else {
-      localStorage.removeItem("cart");
+    // Signed-in carts are removed in the same D1 batch as checkout.
+    if (!user) {
+      try { localStorage.removeItem("cart"); }
+      catch { /* Browser storage may be unavailable. */ }
     }
   };
 

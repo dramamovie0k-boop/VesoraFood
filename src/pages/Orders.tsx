@@ -26,25 +26,29 @@ const Orders = () => {
   };
 
   useEffect(() => {
+    let stale = false;
+    const fetchOrders = async () => {
+      const { data, error } = await api
+        .from("orders")
+        .select("*")
+        .eq("user_id", user!.id)
+        .order("created_at", { ascending: false });
+
+      if (stale) return;
+      if (error) {
+        console.error("Error fetching orders:", error);
+      } else {
+        setOrders(data as Order[]);
+      }
+      setLoading(false);
+    };
     if (user) {
       fetchOrders();
     }
+    return () => { stale = true; };
   }, [user]);
 
-  const fetchOrders = async () => {
-    const { data, error } = await api
-      .from("orders")
-      .select("*")
-      .eq("user_id", user!.id)
-      .order("created_at", { ascending: false });
 
-    if (error) {
-      console.error("Error fetching orders:", error);
-    } else {
-      setOrders(data as Order[]);
-    }
-    setLoading(false);
-  };
 
   if (authLoading) {
     return (

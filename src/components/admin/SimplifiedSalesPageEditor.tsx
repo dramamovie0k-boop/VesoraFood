@@ -52,9 +52,9 @@ import { checkoutExtraFields, isCheckoutExtraFieldEnabled } from '@/lib/checkout
 const migrateOldFeatures = (page: SalesPage): FeaturePoint[] => {
   const features: FeaturePoint[] = [];
   for (let i = 1; i <= 6; i++) {
-    const text = (page as any)[`feature_${i}_text`];
-    const icon = (page as any)[`feature_${i}_icon`];
-    const description = (page as any)[`feature_${i}_description`];
+    const text = page[`feature_${i}_text`];
+    const icon = page[`feature_${i}_icon`];
+    const description = page[`feature_${i}_description`];
     if (text && text.trim()) {
       features.push({ icon: icon || '✅', text, description: description || '' });
     }
@@ -65,7 +65,7 @@ const migrateOldFeatures = (page: SalesPage): FeaturePoint[] => {
 const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
   const points: string[] = [];
   for (let i = 1; i <= 6; i++) {
-    const point = (page as any)[`extra_section_${sectionNum}_point_${i}`];
+    const point = page[`extra_section_${sectionNum}_point_${i}`];
     if (point && point.trim()) {
       points.push(point);
     }
@@ -281,7 +281,7 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
           reviews_headline: salesPage.reviews_headline || "কাস্টমার ফিডব্যাক",
           reviews_subheadline: salesPage.reviews_subheadline || "",
           review_images: salesPage.review_images || [],
-          review_video_url: (salesPage as any).review_video_url || "",
+          review_video_url: salesPage.review_video_url || "",
          contact_headline: salesPage.contact_headline || "",
          contact_subheadline: salesPage.contact_subheadline || "",
          contact_phone: salesPage.contact_phone || "",
@@ -295,8 +295,8 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
           background_color: salesPage.background_color || "#052e16",
           text_color: salesPage.text_color || "#ffffff",
           accent_color: salesPage.accent_color || "#22c55e",
-          headline_color: (salesPage as any).headline_color || "#ffff00",
-          button_color: (salesPage as any).button_color || "#e8c84a",
+          headline_color: salesPage.headline_color || "#ffff00",
+          button_color: salesPage.button_color || "#e8c84a",
         // Extra Sections
         show_extra_section_1: salesPage.show_extra_section_1 ?? false,
         extra_section_1_heading: salesPage.extra_section_1_heading || "কেন আমাদের উপর আস্থা রাখবেন?",
@@ -313,14 +313,14 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
         // Footer
         footer_text: salesPage.footer_text || "",
         // Spec Section
-         show_spec_section: (salesPage as any).show_spec_section ?? false,
-         spec_section_heading: (salesPage as any).spec_section_heading || "টেকনিক্যাল স্পেসিফিকেশন",
-         spec_items: Array.isArray((salesPage as any).spec_items) ? (salesPage as any).spec_items : [],
+         show_spec_section: salesPage.show_spec_section ?? false,
+         spec_section_heading: salesPage.spec_section_heading || "টেকনিক্যাল স্পেসিফিকেশন",
+         spec_items: Array.isArray(salesPage.spec_items) ? salesPage.spec_items : [],
           // Feature Section Image
-          feature_section_image: (salesPage as any).feature_section_image || "",
-          feature_section_images: Array.isArray((salesPage as any).feature_section_images) ? (salesPage as any).feature_section_images : [],
+          feature_section_image: salesPage.feature_section_image || "",
+          feature_section_images: Array.isArray(salesPage.feature_section_images) ? salesPage.feature_section_images : [],
           // Template-specific styles
-          template_styles: (salesPage as any).template_styles || {},
+          template_styles: salesPage.template_styles || {},
         });
      } else {
        setFormData(defaultFormData);
@@ -352,7 +352,7 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
  
          setFormData((prev) => {
            if (uploadTarget === "hero03offer") {
-              return { ...prev, template_styles: { ...prev.template_styles, hero: { ...prev.template_styles?.hero, offer_image: uploadedUrls[0] } } as any };
+              return { ...prev, template_styles: { ...prev.template_styles, hero: { ...prev.template_styles?.hero, offer_image: uploadedUrls[0] } } };
            }
            if (uploadTarget === "feature") {
              if (prev.template_id === 'template-09-superfood' && !prev.template_styles?.features?.design) {
@@ -534,7 +534,7 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
              <Switch
                checked={enabled}
                onCheckedChange={(e) => {
-                 e && toggleSection(id);
+                 if (e) toggleSection(id);
                  onToggle(e);
                }}
                className="scale-75"
@@ -716,7 +716,7 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
                 onSectionClick={(id) => setExpandedSection(expandedSection === id ? null : id)}
                 expandedSection={expandedSection}
                 customSections={
-                  (((formData.template_styles as any)?.customSections || []) as CustomSection[]).map(cs => ({
+                  ((formData.template_styles?.customSections || []) as CustomSection[]).map(cs => ({
                         id: cs.id,
                         title: cs.name?.trim() || cs.title || 'কাস্টম সেকশন',
                         type: cs.type,
@@ -724,11 +724,11 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
                 }
                 builtInSectionIds={builtInSectionsForTemplate(formData.template_id)}
                 onRemoveCustomSection={(sectionId) => {
-                  const currentCustom = ((formData.template_styles as any)?.customSections || []) as CustomSection[];
+                  const currentCustom = (formData.template_styles?.customSections || []) as CustomSection[];
                   const updated = currentCustom.filter(s => s.id !== sectionId);
                   setFormData(prev => ({
                     ...prev,
-                    template_styles: { ...prev.template_styles, customSections: updated } as any,
+                    template_styles: { ...prev.template_styles, customSections: updated } as unknown as SalesPage["template_styles"],
                     section_order: prev.section_order.filter(id => id !== sectionId),
                   }));
                 }}
@@ -746,7 +746,7 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
                      </div>;
                    }
                    switch (sectionId) {
-                     case 'hero':
+                     case 'hero': {
                        if (isTemplate01) return (
                          <div className="p-3 bg-muted/30 space-y-4">
                            <Label className="text-sm font-semibold">হিরো সেকশন ডিজাইন</Label>
@@ -802,7 +802,7 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
                                     {formData.template_styles?.hero?.offer_image ? (
                                       <div className="relative w-fit">
                                         <img src={formData.template_styles.hero.offer_image} alt="" className="h-20 rounded border object-cover" />
-                                        <button type="button" aria-label="ইমেজ মুছুন" className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5" onClick={() => setFormData(prev => { const hero = { ...prev.template_styles?.hero }; delete hero.offer_image; return { ...prev, template_styles: { ...prev.template_styles, hero } } as any; })}><X className="h-2.5 w-2.5" /></button>
+                                        <button type="button" aria-label="ইমেজ মুছুন" className="absolute -top-1 -right-1 bg-destructive text-white rounded-full p-0.5" onClick={() => setFormData(prev => { const hero = { ...prev.template_styles?.hero }; delete hero.offer_image; return { ...prev, template_styles: { ...prev.template_styles, hero } }; })}><X className="h-2.5 w-2.5" /></button>
                                       </div>
                                     ) : (
                                       <Button type="button" variant="outline" size="sm" className="h-7 text-xs" disabled={uploading} onClick={() => triggerUpload("hero03offer")}><Upload className="h-3 w-3 mr-1" />{uploading ? "..." : "আপলোড"}</Button>
@@ -2059,6 +2059,7 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
                               <ImageGrid images={formData.hero_images} target="hero" />
                             </div>
                           );
+                     }
                      case 'video':
                       return (
                         <div className="p-3 bg-muted/30 space-y-2">
@@ -2767,21 +2768,21 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
                     default:
                       // Handle custom sections (cs-xxx)
                       if (sectionId.startsWith('cs-')) {
-                        const customSections = ((formData.template_styles as any)?.customSections || []) as CustomSection[];
+                        const customSections = (formData.template_styles?.customSections || []) as CustomSection[];
                         const cs = customSections.find(c => c.id === sectionId);
                         if (cs) {
                           const updateCS = (updates: Partial<CustomSection>) => {
                             const updated = customSections.map(s => s.id === sectionId ? { ...s, ...updates } : s);
                             setFormData(prev => ({
                               ...prev,
-                              template_styles: { ...prev.template_styles, customSections: updated } as any
+                              template_styles: { ...prev.template_styles, customSections: updated } as unknown as SalesPage["template_styles"]
                             }));
                           };
                           const updateCSStyle = (key: string, value: string | boolean) => {
                             const updated = customSections.map(s => s.id === sectionId ? { ...s, styles: { ...s.styles, [key]: value } } : s);
                             setFormData(prev => ({
                               ...prev,
-                              template_styles: { ...prev.template_styles, customSections: updated } as any
+                              template_styles: { ...prev.template_styles, customSections: updated } as unknown as SalesPage["template_styles"]
                             }));
                           };
                           return (
@@ -2883,10 +2884,10 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
                               ctaLink: "",
                             },
                           };
-                          const currentCustom = ((formData.template_styles as any)?.customSections || []) as CustomSection[];
+                          const currentCustom = (formData.template_styles?.customSections || []) as CustomSection[];
                           setFormData(prev => ({
                             ...prev,
-                            template_styles: { ...prev.template_styles, customSections: [...currentCustom, newSection] } as any,
+                            template_styles: { ...prev.template_styles, customSections: [...currentCustom, newSection] } as unknown as SalesPage["template_styles"],
                             section_order: [...prev.section_order, newSection.id],
                           }));
                           setExpandedSection(newSection.id);

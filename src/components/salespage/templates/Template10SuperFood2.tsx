@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import SectionAppearance from '../SectionAppearance';
 import ExtraSection from '../ExtraSection';
 import { isExtraDesign } from '@/lib/extraSectionDesigns';
@@ -81,18 +82,18 @@ const ReviewCarousel = ({ images, accentColor }: { images: string[]; accentColor
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const startAutoplay = () => {
+  const startAutoplay = useCallback(() => {
     if (intervalRef.current) clearInterval(intervalRef.current);
     if (images.length <= 1) return;
     intervalRef.current = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % images.length);
     }, 3000);
-  };
+  }, [images.length]);
 
   useEffect(() => {
     startAutoplay();
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [images.length]);
+  }, [startAutoplay]);
 
   // Pause autoplay when lightbox is open
   useEffect(() => {
@@ -101,7 +102,7 @@ const ReviewCarousel = ({ images, accentColor }: { images: string[]; accentColor
     } else {
       startAutoplay();
     }
-  }, [lightboxImage]);
+  }, [lightboxImage, startAutoplay]);
 
   const goTo = (index: number) => {
     setCurrentIndex(index);
@@ -365,7 +366,7 @@ const Template10SuperFood2 = ({ page }: TemplateProps) => {
 
   // Helper: extract YouTube ID
   const getYoutubeId = (url: string) => {
-    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+    const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
     return match ? match[1] : null;
   };
 
@@ -692,14 +693,14 @@ const Template10SuperFood2 = ({ page }: TemplateProps) => {
 
     const featureItems: { icon: string; text: string; description?: string }[] = [];
     if (page.feature_points && Array.isArray(page.feature_points) && page.feature_points.length > 0) {
-      (page.feature_points as any[]).forEach((fp: any) => {
+      page.feature_points.forEach((fp) => {
         if (fp.text && fp.text.trim()) {
           featureItems.push({ icon: fp.icon || '✓', text: fp.text, description: fp.description });
         }
       });
     } else {
       for (let i = 1; i <= 6; i++) {
-        const text = (page as any)[`feature_${i}_text`];
+        const text = page[`feature_${i}_text`];
         if (text && text.trim()) {
           featureItems.push({ icon: '✓', text });
         }
@@ -972,7 +973,7 @@ const Template10SuperFood2 = ({ page }: TemplateProps) => {
     if (!hasImages && !hasVideo) return null;
 
     const getYoutubeIdLocal = (url: string) => {
-      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?\/\s]{11})/);
+      const match = url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([^"&?/\s]{11})/);
       return match ? match[1] : null;
     };
 
@@ -1048,15 +1049,15 @@ const Template10SuperFood2 = ({ page }: TemplateProps) => {
 
   // ===== EXTRA SECTIONS =====
   const renderExtraSection = (num: 1 | 2 | 3) => {
-    const show = (page as any)[`show_extra_section_${num}`];
+    const show = page[`show_extra_section_${num}`];
     if (!show) return null;
 
-    const heading = (page as any)[`extra_section_${num}_heading`] || '';
-    const pointsArr = (page as any)[`extra_section_${num}_points`] as string[] || [];
+    const heading = page[`extra_section_${num}_heading`] || '';
+    const pointsArr = page[`extra_section_${num}_points`] as string[] || [];
     const legacyPoints: string[] = [];
     if (!pointsArr || pointsArr.length === 0) {
       for (let i = 1; i <= 6; i++) {
-        const p = (page as any)[`extra_section_${num}_point_${i}`];
+        const p = page[`extra_section_${num}_point_${i}`];
         if (p && p.trim()) legacyPoints.push(p);
       }
     }

@@ -249,7 +249,7 @@ const SalesPageEditorDialog = ({
       });
 
       toast.success(`${uploadedUrls.length}টি ইমেজ আপলোড হয়েছে!`);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Upload error:", err);
       toast.error("ইমেজ আপলোড করতে সমস্যা হয়েছে");
     } finally {
@@ -519,7 +519,7 @@ const SalesPageEditorDialog = ({
                     <Label htmlFor={item.key}>{item.label}</Label>
                     <Switch
                       id={item.key}
-                      checked={(formData as any)[item.key]}
+                      checked={formData[item.key]}
                       onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, [item.key]: checked }))}
                     />
                   </div>
@@ -563,7 +563,7 @@ const SalesPageEditorDialog = ({
                   <div key={item.key} className="flex items-center justify-between gap-4">
                     <Label htmlFor={item.key} className="min-w-[100px]">{item.label}</Label>
                     <Select
-                      value={(formData as any)[item.key]}
+                      value={formData[item.key]}
                       onValueChange={(value) => setFormData((prev) => ({ ...prev, [item.key]: value }))}
                     >
                       <SelectTrigger className="flex-1">
@@ -640,7 +640,7 @@ const SalesPageEditorDialog = ({
                     <div key={item.key}>
                       <Label className="text-xs">{item.label}</Label>
                       <Input
-                        value={(formData as any)[item.key]}
+                        value={formData[item.key]}
                         onChange={(e) => setFormData((prev) => ({ ...prev, [item.key]: e.target.value }))}
                       />
                     </div>
@@ -723,7 +723,7 @@ const SalesPageEditorDialog = ({
                     <div>
                       <Label className="text-xs">আইকন</Label>
                       <Input
-                        value={(formData as any)[`feature_${num}_icon`]}
+                        value={formData[`feature_${num}_icon`]}
                         onChange={(e) => setFormData((prev) => ({ ...prev, [`feature_${num}_icon`]: e.target.value }))}
                         className="text-center text-lg"
                       />
@@ -731,14 +731,14 @@ const SalesPageEditorDialog = ({
                     <div>
                       <Label className="text-xs">শিরোনাম</Label>
                       <Input
-                        value={(formData as any)[`feature_${num}_text`]}
+                        value={formData[`feature_${num}_text`]}
                         onChange={(e) => setFormData((prev) => ({ ...prev, [`feature_${num}_text`]: e.target.value }))}
                       />
                     </div>
                     <div>
                       <Label className="text-xs">বিবরণ</Label>
                       <Input
-                        value={(formData as any)[`feature_${num}_description`]}
+                        value={formData[`feature_${num}_description`]}
                         onChange={(e) => setFormData((prev) => ({ ...prev, [`feature_${num}_description`]: e.target.value }))}
                       />
                     </div>
@@ -879,12 +879,12 @@ const SalesPageEditorDialog = ({
                     <div className="flex gap-2">
                       <Input
                         type="color"
-                        value={(formData as any)[item.key]}
+                        value={formData[item.key]}
                         onChange={(e) => setFormData((prev) => ({ ...prev, [item.key]: e.target.value }))}
                         className="w-12 h-10 p-1"
                       />
                       <Input
-                        value={(formData as any)[item.key]}
+                        value={formData[item.key]}
                         onChange={(e) => setFormData((prev) => ({ ...prev, [item.key]: e.target.value }))}
                       />
                     </div>

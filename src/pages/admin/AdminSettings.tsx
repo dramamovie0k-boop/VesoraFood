@@ -219,6 +219,11 @@ interface AllSettings extends Record<keyof typeof bottomBarDefaults,string>, Rec
   product_section_6_title: string;
   product_section_6_category: string;
   // Invoice Settings
+  invoice_show_product_image?: string;
+  invoice_sticker_enabled?: string;
+  invoice_sticker_template?: string;
+  invoice_sticker_hotline?: string;
+  invoice_sticker_slogan?: string;
   invoice_brand_name: string;
   invoice_brand_tagline: string;
   invoice_shop_name: string;
@@ -616,7 +621,7 @@ const AdminSettings = () => {
         const newSettings: AllSettings = { ...defaultSettings };
         data.forEach((item) => {
           if (item.setting_key in newSettings) {
-            (newSettings as any)[item.setting_key] = item.setting_value || "";
+            newSettings[item.setting_key] = item.setting_value || "";
           }
         });
         savedSettings.current = Object.fromEntries(data.map(item => [item.setting_key, item.setting_value ?? ""]));
@@ -740,7 +745,7 @@ const AdminSettings = () => {
 
     try {
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      let userId = newUserEmail.trim();
+      const userId = newUserEmail.trim();
 
       if (!uuidRegex.test(userId)) {
         toast.error("সঠিক User ID দিন (UUID ফরম্যাটে)");
@@ -775,7 +780,7 @@ const AdminSettings = () => {
       setIsAddDialogOpen(false);
       setNewUserEmail("");
       setNewUserRole("moderator");
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "রোল যোগ করতে ব্যর্থ");
     } finally {
       setIsSubmitting(false);
@@ -807,7 +812,7 @@ const AdminSettings = () => {
 
       toast.success("রোল আপডেট হয়েছে");
       queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "রোল আপডেট ব্যর্থ");
     }
   };
@@ -826,14 +831,14 @@ const AdminSettings = () => {
       queryClient.invalidateQueries({ queryKey: ["adminUsers"] });
       setIsDeleteDialogOpen(false);
       setSelectedUser(null);
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "রোল ডিলিট ব্যর্থ");
     }
   };
 
   // Blocked Users Functions
   const filteredBlockedUsers = blockedUsers.filter(
-    (u: any) =>
+    (u) =>
       u.phone?.includes(blockedSearchQuery) ||
       u.ip_address?.includes(blockedSearchQuery) ||
       u.reason?.toLowerCase().includes(blockedSearchQuery.toLowerCase())
@@ -996,7 +1001,7 @@ const AdminSettings = () => {
                         <Input
                           id="site_name"
                           value={settings.site_name || ""}
-                          onChange={(e) => setSettings({ ...settings, site_name: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, site_name: e.target.value })}
                           placeholder="সাজিব"
                         />
                       </div>
@@ -1005,7 +1010,7 @@ const AdminSettings = () => {
                         <Input
                           id="site_tagline"
                           value={settings.site_tagline || ""}
-                          onChange={(e) => setSettings({ ...settings, site_tagline: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, site_tagline: e.target.value })}
                           placeholder="এন্টারপ্রাইজ"
                         />
                       </div>
@@ -1030,7 +1035,7 @@ const AdminSettings = () => {
                         <Input
                           id="site_logo_text"
                           value={settings.site_logo_text || ""}
-                          onChange={(e) => setSettings({ ...settings, site_logo_text: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, site_logo_text: e.target.value })}
                           placeholder="SE"
                           maxLength={3}
                         />
@@ -1040,7 +1045,7 @@ const AdminSettings = () => {
                         <Input
                           id="site_logo_url"
                           value={settings.site_logo_url || ""}
-                          onChange={(e) => setSettings({ ...settings, site_logo_url: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, site_logo_url: e.target.value })}
                           placeholder="https://example.com/logo.png"
                         />
                         <p className="text-xs text-muted-foreground">
@@ -1092,7 +1097,7 @@ const AdminSettings = () => {
                         <Input
                           id="footer_phone"
                           value={settings.footer_phone || ""}
-                          onChange={(e) => setSettings({ ...settings, footer_phone: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, footer_phone: e.target.value })}
                           placeholder="01700-000000"
                         />
                       </div>
@@ -1101,7 +1106,7 @@ const AdminSettings = () => {
                         <Input
                           id="footer_email"
                           value={settings.footer_email || ""}
-                          onChange={(e) => setSettings({ ...settings, footer_email: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, footer_email: e.target.value })}
                           placeholder="info@example.com"
                         />
                       </div>
@@ -1110,7 +1115,7 @@ const AdminSettings = () => {
                         <Input
                           id="footer_address"
                           value={settings.footer_address || ""}
-                          onChange={(e) => setSettings({ ...settings, footer_address: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, footer_address: e.target.value })}
                           placeholder="ঢাকা, বাংলাদেশ"
                         />
                       </div>
@@ -1120,7 +1125,7 @@ const AdminSettings = () => {
                       <Textarea
                         id="footer_description"
                         value={settings.footer_description || ""}
-                        onChange={(e) => setSettings({ ...settings, footer_description: e.target.value } as any)}
+                        onChange={(e) => setSettings({ ...settings, footer_description: e.target.value })}
                         placeholder="বাংলাদেশের সেরা অনলাইন শপিং প্ল্যাটফর্ম..."
                         rows={2}
                       />
@@ -1136,7 +1141,7 @@ const AdminSettings = () => {
                         <Input
                           id="social_facebook"
                           value={settings.social_facebook || ""}
-                          onChange={(e) => setSettings({ ...settings, social_facebook: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, social_facebook: e.target.value })}
                           placeholder="https://facebook.com/..."
                         />
                       </div>
@@ -1145,7 +1150,7 @@ const AdminSettings = () => {
                         <Input
                           id="social_instagram"
                           value={settings.social_instagram || ""}
-                          onChange={(e) => setSettings({ ...settings, social_instagram: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, social_instagram: e.target.value })}
                           placeholder="https://instagram.com/..."
                         />
                       </div>
@@ -1154,7 +1159,7 @@ const AdminSettings = () => {
                         <Input
                           id="social_youtube"
                           value={settings.social_youtube || ""}
-                          onChange={(e) => setSettings({ ...settings, social_youtube: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, social_youtube: e.target.value })}
                           placeholder="https://youtube.com/..."
                         />
                       </div>
@@ -1163,7 +1168,7 @@ const AdminSettings = () => {
                         <Input
                           id="social_tiktok"
                           value={settings.social_tiktok || ""}
-                          onChange={(e) => setSettings({ ...settings, social_tiktok: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, social_tiktok: e.target.value })}
                           placeholder="https://tiktok.com/@..."
                         />
                       </div>
@@ -1179,7 +1184,7 @@ const AdminSettings = () => {
                         <Input
                           id="newsletter_title"
                           value={settings.newsletter_title || ""}
-                          onChange={(e) => setSettings({ ...settings, newsletter_title: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, newsletter_title: e.target.value })}
                           placeholder="নিউজলেটার সাবস্ক্রাইব করুন"
                         />
                       </div>
@@ -1188,7 +1193,7 @@ const AdminSettings = () => {
                         <Input
                           id="newsletter_subtitle"
                           value={settings.newsletter_subtitle || ""}
-                          onChange={(e) => setSettings({ ...settings, newsletter_subtitle: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, newsletter_subtitle: e.target.value })}
                           placeholder="সেরা অফার ও নতুন প্রোডাক্টের আপডেট পান"
                         />
                       </div>
@@ -1201,7 +1206,7 @@ const AdminSettings = () => {
                     <Input
                       id="copyright_text"
                       value={settings.copyright_text || ""}
-                      onChange={(e) => setSettings({ ...settings, copyright_text: e.target.value } as any)}
+                      onChange={(e) => setSettings({ ...settings, copyright_text: e.target.value })}
                       placeholder="© 2024 সাজিব এন্টারপ্রাইজ। সর্বস্বত্ব সংরক্ষিত।"
                     />
                   </div>
@@ -1236,25 +1241,25 @@ const AdminSettings = () => {
                   siteLogoText={settings.site_logo_text || ""}
                   logoSize={settings.logo_size || "44"}
                   menuItems={(() => { try { return JSON.parse(settings.header_menu_items || "[]"); } catch { return []; } })()}
-                  onHeaderBgChange={(v) => setSettings({ ...settings, header_bg_color: v } as any)}
-                  onHeaderTextChange={(v) => setSettings({ ...settings, header_text_color: v } as any)}
-                  onTopbarBgChange={(v) => setSettings({ ...settings, topbar_bg_color: v } as any)}
-                  onTopbarTextChange={(v) => setSettings({ ...settings, topbar_text_color: v } as any)}
-                  onTopbarGradientFromChange={(v) => setSettings({ ...settings, topbar_gradient_from: v } as any)}
-                  onTopbarGradientToChange={(v) => setSettings({ ...settings, topbar_gradient_to: v } as any)}
-                  onTopbarGradientDirectionChange={(v) => setSettings({ ...settings, topbar_gradient_direction: v } as any)}
-                  onCatnavBgChange={(v) => setSettings({ ...settings, header_catnav_bg: v } as any)}
-                  onCatnavTextChange={(v) => setSettings({ ...settings, header_catnav_text: v } as any)}
-                  onSearchBgChange={(v) => setSettings({ ...settings, header_search_bg: v } as any)}
-                  onSearchTextChange={(v) => setSettings({ ...settings, header_search_text: v } as any)}
-                  onBadgeBgChange={(v) => setSettings({ ...settings, header_badge_bg: v } as any)}
-                  onBadgeTextChange={(v) => setSettings({ ...settings, header_badge_text: v } as any)}
-                  onHoverBgChange={(v) => setSettings({ ...settings, header_hover_bg: v } as any)}
-                  onHotdealColorChange={(v) => setSettings({ ...settings, header_hotdeal_color: v } as any)}
-                  onTopbarEnabledChange={(v) => setSettings({ ...settings, topbar_enabled: v ? "1" : "0" } as any)}
-                  onLogoUrlChange={(v) => setSettings({ ...settings, site_logo_url: v } as any)}
-                  onLogoTextChange={(v) => setSettings({ ...settings, site_logo_text: v } as any)}
-                  onLogoSizeChange={(v) => setSettings({ ...settings, logo_size: v } as any)}
+                  onHeaderBgChange={(v) => setSettings({ ...settings, header_bg_color: v })}
+                  onHeaderTextChange={(v) => setSettings({ ...settings, header_text_color: v })}
+                  onTopbarBgChange={(v) => setSettings({ ...settings, topbar_bg_color: v })}
+                  onTopbarTextChange={(v) => setSettings({ ...settings, topbar_text_color: v })}
+                  onTopbarGradientFromChange={(v) => setSettings({ ...settings, topbar_gradient_from: v })}
+                  onTopbarGradientToChange={(v) => setSettings({ ...settings, topbar_gradient_to: v })}
+                  onTopbarGradientDirectionChange={(v) => setSettings({ ...settings, topbar_gradient_direction: v })}
+                  onCatnavBgChange={(v) => setSettings({ ...settings, header_catnav_bg: v })}
+                  onCatnavTextChange={(v) => setSettings({ ...settings, header_catnav_text: v })}
+                  onSearchBgChange={(v) => setSettings({ ...settings, header_search_bg: v })}
+                  onSearchTextChange={(v) => setSettings({ ...settings, header_search_text: v })}
+                  onBadgeBgChange={(v) => setSettings({ ...settings, header_badge_bg: v })}
+                  onBadgeTextChange={(v) => setSettings({ ...settings, header_badge_text: v })}
+                  onHoverBgChange={(v) => setSettings({ ...settings, header_hover_bg: v })}
+                  onHotdealColorChange={(v) => setSettings({ ...settings, header_hotdeal_color: v })}
+                  onTopbarEnabledChange={(v) => setSettings({ ...settings, topbar_enabled: v ? "1" : "0" })}
+                  onLogoUrlChange={(v) => setSettings({ ...settings, site_logo_url: v })}
+                  onLogoTextChange={(v) => setSettings({ ...settings, site_logo_text: v })}
+                  onLogoSizeChange={(v) => setSettings({ ...settings, logo_size: v })}
                 />
                 <Card>
                   <CardHeader>
@@ -1264,7 +1269,7 @@ const AdminSettings = () => {
                   <CardContent>
                     <Textarea
                       value={settings.topbar_messages || ""}
-                      onChange={(e) => setSettings({ ...settings, topbar_messages: e.target.value } as any)}
+                      onChange={(e) => setSettings({ ...settings, topbar_messages: e.target.value })}
                       rows={2}
                       placeholder="🔥 ঢাকায় সেরা অফার চলছে!"
                     />
@@ -1340,7 +1345,7 @@ const AdminSettings = () => {
                       </div>
                       <Select
                         value={settings.fb_pixel_enabled || "false"}
-                        onValueChange={(v) => setSettings({ ...settings, fb_pixel_enabled: v } as any)}
+                        onValueChange={(v) => setSettings({ ...settings, fb_pixel_enabled: v })}
                       >
                         <SelectTrigger className="w-[120px]">
                           <SelectValue />
@@ -1359,7 +1364,7 @@ const AdminSettings = () => {
                           id="fb_pixel_id"
                           placeholder="123456789012345"
                           value={settings.fb_pixel_id || ""}
-                          onChange={(e) => setSettings({ ...settings, fb_pixel_id: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, fb_pixel_id: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2">
@@ -1369,7 +1374,7 @@ const AdminSettings = () => {
                           autoComplete="off"
                           placeholder="TEST12345"
                           value={settings.fb_pixel_test_event_code || ""}
-                          onChange={(e) => setSettings({ ...settings, fb_pixel_test_event_code: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, fb_pixel_test_event_code: e.target.value })}
                         />
                       </div>
                       <div className="md:col-span-2 space-y-2">
@@ -1380,7 +1385,7 @@ const AdminSettings = () => {
                           type="password"
                           placeholder="EAA..."
                           value={settings.fb_pixel_access_token || ""}
-                          onChange={(e) => setSettings({ ...settings, fb_pixel_access_token: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, fb_pixel_access_token: e.target.value })}
                         />
                         <p className="text-xs text-muted-foreground">
                           Events Manager → Settings → Conversions API → Generate access token
@@ -1416,7 +1421,7 @@ const AdminSettings = () => {
                       </div>
                       <Select
                         value={settings.tiktok_pixel_enabled || "false"}
-                        onValueChange={(v) => setSettings({ ...settings, tiktok_pixel_enabled: v } as any)}
+                        onValueChange={(v) => setSettings({ ...settings, tiktok_pixel_enabled: v })}
                       >
                         <SelectTrigger className="w-[120px]">
                           <SelectValue />
@@ -1435,7 +1440,7 @@ const AdminSettings = () => {
                           id="tiktok_pixel_id"
                           placeholder="C4XXXXXXXXXXXXXXXX"
                           value={settings.tiktok_pixel_id || ""}
-                          onChange={(e) => setSettings({ ...settings, tiktok_pixel_id: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, tiktok_pixel_id: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2">
@@ -1445,7 +1450,7 @@ const AdminSettings = () => {
                           autoComplete="off"
                           placeholder="TEST12345"
                           value={settings.tiktok_pixel_test_event_code || ""}
-                          onChange={(e) => setSettings({ ...settings, tiktok_pixel_test_event_code: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, tiktok_pixel_test_event_code: e.target.value })}
                         />
                       </div>
                       <div className="md:col-span-2 space-y-2">
@@ -1456,7 +1461,7 @@ const AdminSettings = () => {
                           type="password"
                           placeholder="ttok-..."
                           value={settings.tiktok_pixel_access_token || ""}
-                          onChange={(e) => setSettings({ ...settings, tiktok_pixel_access_token: e.target.value } as any)}
+                          onChange={(e) => setSettings({ ...settings, tiktok_pixel_access_token: e.target.value })}
                         />
                         <p className="text-xs text-muted-foreground">
                           TikTok Events Manager → Settings → Events API → Generate access token
@@ -1675,12 +1680,12 @@ const AdminSettings = () => {
                              <Input
                                type="color"
                                value={effectiveVal || "#ffffff"}
-                               onChange={(e) => setSettings({ ...settings, [item[0]]: e.target.value } as any)}
+                               onChange={(e) => setSettings({ ...settings, [item[0]]: e.target.value })}
                                className="w-14 h-10 p-1"
                              />
                              <Input
                                value={effectiveVal}
-                               onChange={(e) => setSettings({ ...settings, [item[0]]: e.target.value } as any)}
+                               onChange={(e) => setSettings({ ...settings, [item[0]]: e.target.value })}
                                placeholder={defaultVal || "ডিফল্ট"}
                              />
                            </div>
@@ -2425,7 +2430,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
-                            {filteredBlockedUsers.map((blocked: any) => (
+                            {filteredBlockedUsers.map((blocked) => (
                               <TableRow key={blocked.id}>
                                 <TableCell className="font-mono">
                                   {blocked.phone || "-"}
@@ -2512,8 +2517,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <Label htmlFor="invoice_brand_name">ব্র্যান্ড নাম</Label>
                         <Input
                           id="invoice_brand_name"
-                          value={(settings as any).invoice_brand_name || ""}
-                          onChange={(e) => setSettings({ ...settings, invoice_brand_name: e.target.value } as any)}
+                          value={settings.invoice_brand_name || ""}
+                          onChange={(e) => setSettings({ ...settings, invoice_brand_name: e.target.value })}
                           placeholder="BRANDNAME"
                         />
                       </div>
@@ -2521,8 +2526,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <Label htmlFor="invoice_brand_tagline">ব্র্যান্ড ট্যাগলাইন</Label>
                         <Input
                           id="invoice_brand_tagline"
-                          value={(settings as any).invoice_brand_tagline || ""}
-                          onChange={(e) => setSettings({ ...settings, invoice_brand_tagline: e.target.value } as any)}
+                          value={settings.invoice_brand_tagline || ""}
+                          onChange={(e) => setSettings({ ...settings, invoice_brand_tagline: e.target.value })}
                           placeholder="সেরা পণ্যের নির্ভরযোগ্য প্রতিষ্ঠান"
                         />
                       </div>
@@ -2532,8 +2537,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <Label htmlFor="invoice_shop_name">শপের নাম (Billing From)</Label>
                         <Input
                           id="invoice_shop_name"
-                          value={(settings as any).invoice_shop_name || ""}
-                          onChange={(e) => setSettings({ ...settings, invoice_shop_name: e.target.value } as any)}
+                          value={settings.invoice_shop_name || ""}
+                          onChange={(e) => setSettings({ ...settings, invoice_shop_name: e.target.value })}
                           placeholder="আপনার শপের নাম"
                         />
                       </div>
@@ -2541,8 +2546,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <Label htmlFor="invoice_shop_phone">শপের ফোন</Label>
                         <Input
                           id="invoice_shop_phone"
-                          value={(settings as any).invoice_shop_phone || ""}
-                          onChange={(e) => setSettings({ ...settings, invoice_shop_phone: e.target.value } as any)}
+                          value={settings.invoice_shop_phone || ""}
+                          onChange={(e) => setSettings({ ...settings, invoice_shop_phone: e.target.value })}
                           placeholder="01XXXXXXXXX"
                         />
                       </div>
@@ -2551,8 +2556,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                       <Label htmlFor="invoice_logo_url">ইনভয়েস লোগো URL (ঐচ্ছিক)</Label>
                       <Input
                         id="invoice_logo_url"
-                        value={(settings as any).invoice_logo_url || ""}
-                        onChange={(e) => setSettings({ ...settings, invoice_logo_url: e.target.value } as any)}
+                        value={settings.invoice_logo_url || ""}
+                        onChange={(e) => setSettings({ ...settings, invoice_logo_url: e.target.value })}
                         placeholder="https://example.com/logo.png"
                       />
                     </div>
@@ -2637,7 +2642,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <div className="grid sm:grid-cols-2 gap-3">
                           {group.fields.map(([key, label]) => {
                             const fallback = invoiceColorDefaults[key] || "#000000";
-                            const value = (settings as any)[key] || fallback;
+                            const value = settings[key] || fallback;
                             return (
                               <div key={key} className="space-y-1">
                                 <Label htmlFor={key} className="text-xs">{label}</Label>
@@ -2645,13 +2650,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                   <Input
                                     type="color"
                                     value={value}
-                                    onChange={(e) => setSettings({ ...settings, [key]: e.target.value } as any)}
+                                    onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
                                     className="w-10 h-9 p-1 cursor-pointer"
                                   />
                                   <Input
                                     id={key}
                                     value={value}
-                                    onChange={(e) => setSettings({ ...settings, [key]: e.target.value } as any)}
+                                    onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
                                     className="h-9 text-xs"
                                   />
                                 </div>
@@ -2668,8 +2673,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <p className="text-xs text-muted-foreground">টেবিলে প্রোডাক্ট নামের পাশে ছবি শো করবে</p>
                       </div>
                       <Switch
-                        checked={((settings as any).invoice_show_product_image ?? "true") !== "false"}
-                        onCheckedChange={(v) => setSettings({ ...settings, invoice_show_product_image: v ? "true" : "false" } as any)}
+                        checked={(settings.invoice_show_product_image ?? "true") !== "false"}
+                        onCheckedChange={(v) => setSettings({ ...settings, invoice_show_product_image: v ? "true" : "false" })}
                       />
                     </div>
                   </div>
@@ -2682,8 +2687,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                       <Label htmlFor="invoice_footer_text">ইনভয়েস ফুটার মেসেজ</Label>
                       <Input
                         id="invoice_footer_text"
-                        value={(settings as any).invoice_footer_text || ""}
-                        onChange={(e) => setSettings({ ...settings, invoice_footer_text: e.target.value } as any)}
+                        value={settings.invoice_footer_text || ""}
+                        onChange={(e) => setSettings({ ...settings, invoice_footer_text: e.target.value })}
                         placeholder="আমাদের সাথে কেনাকাটা করার জন্য ধন্যবাদ!"
                       />
                     </div>
@@ -2701,16 +2706,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <p className="text-xs text-muted-foreground">ইনভয়েসের সাথে স্টিকার প্রিন্ট হবে</p>
                       </div>
                       <Switch
-                        checked={((settings as any).invoice_sticker_enabled ?? "true") !== "false"}
-                        onCheckedChange={(v) => setSettings({ ...settings, invoice_sticker_enabled: v ? "true" : "false" } as any)}
+                        checked={(settings.invoice_sticker_enabled ?? "true") !== "false"}
+                        onCheckedChange={(v) => setSettings({ ...settings, invoice_sticker_enabled: v ? "true" : "false" })}
                       />
                     </div>
 
                     <div className="space-y-2">
                       <Label htmlFor="invoice_sticker_template" className="text-sm">স্টিকার ডিজাইন টেমপ্লেট</Label>
                       <Select
-                        value={(settings as any).invoice_sticker_template || "classic"}
-                        onValueChange={(v) => setSettings({ ...settings, invoice_sticker_template: v } as any)}
+                        value={settings.invoice_sticker_template || "classic"}
+                        onValueChange={(v) => setSettings({ ...settings, invoice_sticker_template: v })}
                       >
                         <SelectTrigger id="invoice_sticker_template">
                           <SelectValue />
@@ -2729,8 +2734,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <Label htmlFor="invoice_sticker_hotline" className="text-xs">Hot Line (ঐচ্ছিক)</Label>
                         <Input
                           id="invoice_sticker_hotline"
-                          value={(settings as any).invoice_sticker_hotline || ""}
-                          onChange={(e) => setSettings({ ...settings, invoice_sticker_hotline: e.target.value } as any)}
+                          value={settings.invoice_sticker_hotline || ""}
+                          onChange={(e) => setSettings({ ...settings, invoice_sticker_hotline: e.target.value })}
                           placeholder="09638839178"
                         />
                       </div>
@@ -2738,8 +2743,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                         <Label htmlFor="invoice_sticker_slogan" className="text-xs">স্লোগান</Label>
                         <Input
                           id="invoice_sticker_slogan"
-                          value={(settings as any).invoice_sticker_slogan || ""}
-                          onChange={(e) => setSettings({ ...settings, invoice_sticker_slogan: e.target.value } as any)}
+                          value={settings.invoice_sticker_slogan || ""}
+                          onChange={(e) => setSettings({ ...settings, invoice_sticker_slogan: e.target.value })}
                           placeholder="আপনাদের সেবা আমাদের ধর্ম"
                         />
                       </div>
@@ -2758,7 +2763,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                           ["invoice_sticker_slogan_color", "স্লোগান কালার"],
                         ].map(([key, label]) => {
                           const fallback = invoiceColorDefaults[key] || "#000000";
-                          const value = (settings as any)[key] || fallback;
+                          const value = settings[key] || fallback;
                           return (
                             <div key={key} className="space-y-1">
                               <Label htmlFor={key} className="text-xs">{label}</Label>
@@ -2766,13 +2771,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                 <Input
                                   type="color"
                                   value={value}
-                                  onChange={(e) => setSettings({ ...settings, [key]: e.target.value } as any)}
+                                  onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
                                   className="w-10 h-9 p-1 cursor-pointer"
                                 />
                                 <Input
                                   id={key}
                                   value={value}
-                                  onChange={(e) => setSettings({ ...settings, [key]: e.target.value } as any)}
+                                  onChange={(e) => setSettings({ ...settings, [key]: e.target.value })}
                                   className="h-9 text-xs"
                                 />
                               </div>
@@ -2796,13 +2801,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                       </div>
                       <div className="rounded-lg border bg-muted/30 p-3 max-h-[calc(100vh-180px)] overflow-y-auto">
                         <InvoiceLivePreview
-                          brandName={(settings as any).invoice_brand_name || (settings as any).site_name || "BRANDNAME"}
-                          brandTagline={(settings as any).invoice_brand_tagline || "Your Trusted Store"}
-                          shopName={(settings as any).invoice_shop_name || (settings as any).site_name || "Your Shop Name"}
-                          shopPhone={(settings as any).invoice_shop_phone || (settings as any).support_phone || "01XXXXXXXXX"}
-                          footerText={(settings as any).invoice_footer_text || "Thank you for shopping with us!"}
-                          logoUrl={(settings as any).invoice_logo_url || (settings as any).site_logo_url || ""}
-                          colors={getInvoiceColors((key, def = "") => (settings as any)[key] || def)}
+                          brandName={settings.invoice_brand_name || settings.site_name || "BRANDNAME"}
+                          brandTagline={settings.invoice_brand_tagline || "Your Trusted Store"}
+                          shopName={settings.invoice_shop_name || settings.site_name || "Your Shop Name"}
+                          shopPhone={settings.invoice_shop_phone || settings.support_phone || "01XXXXXXXXX"}
+                          footerText={settings.invoice_footer_text || "Thank you for shopping with us!"}
+                          logoUrl={settings.invoice_logo_url || settings.site_logo_url || ""}
+                          colors={getInvoiceColors((key, def = "") => settings[key] || def)}
                         />
                       </div>
                     </div>

@@ -19,7 +19,7 @@ const BlogDetail = () => {
     queryKey: ["blog-post", slug],
     queryFn: async () => {
       const { data, error } = await api
-        .from("blog_posts" as any)
+        .from("blog_posts")
         .select("*, products(name, name_bn, image_url, slug, price, original_price)")
         .eq("slug", slug)
         .eq("is_published", true)
@@ -68,7 +68,7 @@ const BlogDetail = () => {
             color: s.color || undefined,
             backgroundColor: s.backgroundColor || undefined,
             fontSize: s.fontSize || undefined,
-            textAlign: (s.textAlign as any) || undefined,
+            textAlign: (s.textAlign as React.CSSProperties["textAlign"]) || undefined,
             padding: s.padding || undefined,
             borderRadius: s.borderRadius || undefined,
             fontFamily: FONT_FAMILY,

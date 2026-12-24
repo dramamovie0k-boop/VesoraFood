@@ -41,7 +41,7 @@ export function scopeSalesCss(source: string, scope: string, layout = false): st
     children.forEach(node => {
       if (layout && node.type === 'Atrule' && node.name === 'media' && node.block && node.prelude) {
         const query = cssTree.generate(node.prelude);
-        if (/^[\w\s():.,\/-]+$/.test(query)) rules.push(`@media ${query}{${compile(node.block.children as typeof ast.children)}}`);
+        if (/^[\w\s():.,/-]+$/.test(query)) rules.push(`@media ${query}{${compile(node.block.children as typeof ast.children)}}`);
         return;
       }
       if (layout && node.type === 'Atrule' && /^(-webkit-)?keyframes$/.test(node.name) && node.block && node.prelude) {

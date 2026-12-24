@@ -89,7 +89,7 @@ const AdminAbandoned = () => {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedIds(abandonedCarts.map((c: any) => c.id));
+      setSelectedIds(abandonedCarts.map((c) => c.id));
     } else {
       setSelectedIds([]);
     }
@@ -198,8 +198,8 @@ const AdminAbandoned = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {abandonedCarts.map((cart: any) => {
-                        const cartData = cart.cart_data as CartData | null;
+                      {abandonedCarts.map((cart) => {
+                        const cartData = cart.cart_data as unknown as CartData | null;
                         const items = cartData?.items || [];
                         const total = cartData?.total || 0;
                         const form = cartData?.form;
@@ -286,7 +286,7 @@ const AdminAbandoned = () => {
                                     </Button>
                                     <Button
                                       size="sm"
-                                      onClick={() => handleCreateOrder(cart as AbandonedCart)}
+                                      onClick={() => handleCreateOrder({ ...cart, cart_data: cartData })}
                                       className="gap-1"
                                     >
                                       <Plus className="h-4 w-4" />

@@ -17,7 +17,7 @@ export const captureTtclid = () => {
     if (ttclid && !getCookie("ttclid")) {
       setCookie("ttclid", ttclid);
     }
-  } catch {}
+  } catch { /* Optional browser feature unavailable. */ }
 };
 
 export const getTtclid = () => getCookie("ttclid");

@@ -12,7 +12,7 @@ const colors = ['background','color','borderColor','iconColor','hoverBackground'
 const numbers = { fontSize: [10,32], iconSize: [12,40], radius: [0,48], height: [24,144] } as const;
 export function parseHeaderCustomization(raw: string | undefined): HeaderCustomization {
   const out: HeaderCustomization = { desktop: {}, mobile: {} };
-  let data: any; try { data = JSON.parse(raw || '{}'); } catch { return out; }
+  let data: HeaderCustomization; try { data = JSON.parse(raw || '{}'); } catch { return out; }
   if (!data || typeof data !== 'object') return out;
   for (const device of ['desktop','mobile'] as const) for (const [part] of headerParts) {
     const saved = data[device]?.[part]; if (!saved || typeof saved !== 'object') continue;

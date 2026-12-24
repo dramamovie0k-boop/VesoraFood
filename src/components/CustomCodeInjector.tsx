@@ -3,9 +3,9 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 declare global {
   interface Window {
-    dataLayer: any[];
-    fbq: (...args: any[]) => void;
-    ttq: any;
+    dataLayer: unknown[];
+    fbq: (...args: unknown[]) => void;
+
   }
 }
 

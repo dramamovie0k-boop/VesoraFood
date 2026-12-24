@@ -41,7 +41,7 @@ interface CourierRatioData {
 interface CourierRatioCheckerProps {
   phone: string;
   orderId?: string;
-  cachedData?: any;
+  cachedData?: CourierRatioData;
   saveToDb?: boolean;
 }
 
@@ -60,7 +60,7 @@ const CourierRatioChecker = ({ phone, orderId, cachedData, saveToDb = true }: Co
       setData(cachedData);
       hasFetched.current = true;
     }
-  }, [cachedData]);
+  }, [cachedData, data]);
 
   // No auto-fetch - manual button only
 
@@ -93,11 +93,11 @@ const CourierRatioChecker = ({ phone, orderId, cachedData, saveToDb = true }: Co
       if (saveToDb && orderId && ratioData.summary.total_parcel > 0) {
         await api
           .from("orders")
-          .update({ courier_ratio_data: ratioData as any })
+          .update({ courier_ratio_data: ratioData })
           .eq("id", orderId);
       }
 
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error checking courier ratio:', err);
       setError(err.message || 'চেক করতে সমস্যা হয়েছে');
     } finally {

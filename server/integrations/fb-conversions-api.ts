@@ -51,7 +51,7 @@ interface CapiPayload {
     fbp?: string;
     fbc?: string;
   };
-  custom_data?: Record<string, any>;
+  custom_data?: Record<string, unknown>;
 }
 
 export async function handle(req: Request, env: Env): Promise<Response> {
@@ -92,7 +92,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     }
 
     // Hash PII
-    const ud: Record<string, any> = {};
+    const ud: Record<string, unknown> = {};
     const u = { ...(payload.user_data || {}) };
     if (u.first_name && !u.last_name && /\s/.test(u.first_name.trim())) {
       const parts = u.first_name.trim().split(/\s+/);
@@ -118,7 +118,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     if (ip) ud.client_ip_address = ip;
 
     // Strip undefined keys from custom_data
-    const customData: Record<string, any> = {};
+    const customData: Record<string, unknown> = {};
     Object.entries(payload.custom_data || {}).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== "") customData[k] = v;
     });
@@ -134,7 +134,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       customData.currency = "BDT";
     }
     if (Array.isArray(customData.contents)) {
-      customData.contents = customData.contents.map((c: any) => ({
+      customData.contents = customData.contents.map((c) => ({
         ...c,
         id: String(c.id ?? ""),
         item_price:
@@ -158,7 +158,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       custom_data: customData,
     };
 
-    const body: Record<string, any> = {
+    const body: Record<string, unknown> = {
       data: [event],
       access_token: cfg.fb_pixel_access_token,
     };

@@ -55,7 +55,7 @@ const AdminProducts = () => {
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [editingProduct, setEditingProduct] = useState<import("@/types").Product>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -86,12 +86,12 @@ const AdminProducts = () => {
 
   const filteredProducts = products
     .filter(
-      (p: any) =>
+      (p) =>
         p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.name_bn.includes(searchQuery)
     )
     .sort(
-      (a: any, b: any) => {
+      (a, b) => {
         const diff =
           new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
         if (diff !== 0) return diff;
@@ -103,7 +103,7 @@ const AdminProducts = () => {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedIds(filteredProducts.map((p: any) => p.id));
+      setSelectedIds(filteredProducts.map((p) => p.id));
     } else {
       setSelectedIds([]);
     }
@@ -146,7 +146,7 @@ const AdminProducts = () => {
       .replace(/(^-|-$)/g, "");
   };
 
-  const handleOpenDialog = (product?: any) => {
+  const handleOpenDialog = (product?: import("@/types").Product) => {
     if (product) {
       setEditingProduct(product);
       setFormData({
@@ -164,7 +164,7 @@ const AdminProducts = () => {
         image_url: product.image_url || "",
         video_url: product.video_url || "",
         images: product.images || [],
-        review_images: (product as any).review_images || [],
+        review_images: product.review_images || [],
         shipping_inside_dhaka: product.shipping_inside_dhaka ? String(product.shipping_inside_dhaka) : "",
         shipping_outside_dhaka: product.shipping_outside_dhaka ? String(product.shipping_outside_dhaka) : "",
         free_shipping: product.free_shipping || false,
@@ -268,7 +268,7 @@ const AdminProducts = () => {
       queryClient.invalidateQueries({ queryKey: ["adminProducts"] });
       queryClient.invalidateQueries({ queryKey: ["products"] });
       setDialogOpen(false);
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "সমস্যা হয়েছে");
     } finally {
       setSaving(false);
@@ -426,10 +426,10 @@ const AdminProducts = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label>স্টক</Label>
+                      <Label>স্টক (০ হলে অর্ডার বন্ধ)</Label>
                       <Input
                         type="number"
-                        value={formData.stock}
+                        min={0} step={1} value={formData.stock}
                         onChange={(e) => setFormData({ ...formData, stock: e.target.value })}
                       />
                     </div>
@@ -594,7 +594,7 @@ const AdminProducts = () => {
                 </span>
               </div>
               
-              {filteredProducts.map((product: any) => (
+              {filteredProducts.map((product) => (
                 <Card key={product.id} className={selectedIds.includes(product.id) ? "ring-2 ring-primary" : ""}>
                   <CardContent className="p-3">
                     <div className="flex items-center gap-3">

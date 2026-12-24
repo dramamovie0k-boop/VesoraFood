@@ -1,3 +1,4 @@
+import type { Tables } from "@/integrations/cloudflare/types";
 import { useState, useEffect } from "react";
 import { Loader2, Save, Pencil, X, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,10 +20,11 @@ import {
 import { api } from "@/integrations/cloudflare/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "@/contexts/AuthContext";
 
 interface OrderItem {
   id: string;
+  product_id?: string;
+  variation_id?: string;
   product_name: string;
   product_price: number;
   quantity: number;
@@ -30,7 +32,7 @@ interface OrderItem {
 }
 
 interface OrderEditDialogProps {
-  order: any;
+  order: Tables<"orders">;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUpdate?: () => void;
@@ -42,7 +44,6 @@ const cityOptions = [
 ];
 
 const OrderEditDialog = ({ order, open, onOpenChange, onUpdate }: OrderEditDialogProps) => {
-  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [loadingItems, setLoadingItems] = useState(false);
@@ -58,6 +59,24 @@ const OrderEditDialog = ({ order, open, onOpenChange, onUpdate }: OrderEditDialo
   const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
 
   useEffect(() => {
+    let stale = false;
+    const loadOrderItems = async () => {
+      if (!order?.id) return;
+      setLoadingItems(true);
+
+      const { data, error } = await api
+        .from("order_items")
+        .select("*")
+        .eq("order_id", order.id);
+
+      if (stale) return;
+      if (error) {
+        toast.error("আইটেম লোড করতে সমস্যা হয়েছে");
+      } else {
+        setOrderItems(data || []);
+      }
+      setLoadingItems(false);
+    };
     if (order && open) {
       setCustomerName(order.customer_name || "");
       setCustomerPhone(order.customer_phone || "");
@@ -67,31 +86,17 @@ const OrderEditDialog = ({ order, open, onOpenChange, onUpdate }: OrderEditDialo
       setNotes(order.notes || "");
       loadOrderItems();
     }
+    return () => { stale = true; };
   }, [order, open]);
 
-  const loadOrderItems = async () => {
-    if (!order?.id) return;
-    setLoadingItems(true);
-    
-    const { data, error } = await api
-      .from("order_items")
-      .select("*")
-      .eq("order_id", order.id);
 
-    if (error) {
-      toast.error("আইটেম লোড করতে সমস্যা হয়েছে");
-    } else {
-      setOrderItems(data || []);
-    }
-    setLoadingItems(false);
-  };
 
   const calculateTotal = () => {
     const itemsTotal = orderItems.reduce((sum, item) => sum + (item.product_price * item.quantity), 0);
-    return itemsTotal + shippingCost;
+    return Math.max(0, itemsTotal - Number(order.coupon_discount || 0)) + shippingCost;
   };
 
-  const handleItemChange = (index: number, field: keyof OrderItem, value: any) => {
+  const handleItemChange = (index: number, field: keyof OrderItem, value: string | number | boolean) => {
     const updated = [...orderItems];
     updated[index] = { ...updated[index], [field]: value };
     setOrderItems(updated);
@@ -115,7 +120,7 @@ const OrderEditDialog = ({ order, open, onOpenChange, onUpdate }: OrderEditDialo
 
   const handleSave = async () => {
     if (!order?.id) return;
-    
+
     // Validation
     if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim()) {
       toast.error("সব তথ্য পূরণ করুন");
@@ -130,55 +135,23 @@ const OrderEditDialog = ({ order, open, onOpenChange, onUpdate }: OrderEditDialo
     setSaving(true);
 
     try {
-      const newTotal = calculateTotal();
-
-      // Update order
-      const { error: orderError } = await api
-        .from("orders")
-        .update({
-          customer_name: customerName,
-          customer_phone: customerPhone,
-          customer_address: customerAddress,
-          customer_city: customerCity,
-          shipping_cost: shippingCost,
-          notes: notes,
-          total_amount: newTotal,
-        })
-        .eq("id", order.id);
-
-      if (orderError) throw orderError;
-
-      // Delete existing items
-      await api.from("order_items").delete().eq("order_id", order.id);
-
-      // Insert updated items
-      const itemsToInsert = orderItems.map(item => ({
-        order_id: order.id,
-        product_name: item.product_name,
-        product_price: item.product_price,
-        quantity: item.quantity,
-        variation_name: item.variation_name || null,
-      }));
-
-      const { error: itemsError } = await api
-        .from("order_items")
-        .insert(itemsToInsert);
-
-      if (itemsError) throw itemsError;
-
-      // Log the edit
-      await api.from("order_logs").insert({
-        order_id: order.id,
-        action: "order_edited",
-        notes: "অর্ডার এডিট করা হয়েছে",
-        performed_by: user?.id,
+      const { error } = await api.rpc("edit_order", {
+        id: order.id,
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        customer_address: customerAddress,
+        customer_city: customerCity,
+        shipping_cost: shippingCost,
+        notes,
+        items: orderItems,
       });
+      if (error) throw error;
 
       toast.success("অর্ডার আপডেট হয়েছে");
       queryClient.invalidateQueries({ queryKey: ["adminOrders"] });
       onUpdate?.();
       onOpenChange(false);
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error saving order:", error);
       toast.error("সংরক্ষণ করতে সমস্যা হয়েছে");
     } finally {

@@ -190,7 +190,7 @@ const AdminSpinSettings = () => {
     toast.success("অফার ডিলিট হয়েছে");
   };
 
-  const updateOffer = (index: number, field: keyof SpinOffer, value: any) => {
+  const updateOffer = (index: number, field: keyof SpinOffer, value: string | number | boolean) => {
     setEditingOffers((prev) => {
       const updated = [...prev];
       updated[index] = { ...updated[index], [field]: value };
@@ -279,7 +279,7 @@ const AdminSpinSettings = () => {
                   className="pl-9"
                 />
               </div>
-              <Select value={filter} onValueChange={(v) => setFilter(v as any)}>
+              <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
                 <SelectTrigger className="w-[160px]">
                   <SelectValue />
                 </SelectTrigger>

@@ -15,7 +15,7 @@ export const productColor=(value:string)=>/^#[\da-f]{6}$/i.test(value)?value:und
 export const productNumber=(value:string,min:number,max:number,fallback:number)=>value.trim()&&Number.isFinite(Number(value))?Math.max(min,Math.min(max,Math.round(Number(value)))):fallback;
 export const selectedRelatedIds=(value:string)=>[...new Set(value.split(',').map(id=>id.trim()).filter(Boolean))].slice(0,24);
 export function safeProductLink(value:string,allowTel=false):string|undefined {
-  const link=value.trim();if(!link||/[\x00-\x20\\]/.test(link))return;
+  const link=value.trim();if(!link||[...link].some(c => c <= ' ' || c === '\\'))return;
   if(link.startsWith('/')&&!link.startsWith('//'))return link;
   if (allowTel && link.startsWith('tel:')) {
     const phone = storePhone(link.slice(4));

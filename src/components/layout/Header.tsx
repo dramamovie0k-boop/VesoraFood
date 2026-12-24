@@ -98,21 +98,21 @@ const Header = () => {
   const hoverStyle = hoverBgColor || "rgba(255,255,255,0.1)";
 
   // Header menu items (admin-managed). Falls back to sensible defaults.
-  const defaultMenuItems = [
-    { label_bn: "হোম", label_en: "Home", url: "/" },
-    { label_bn: "শপ", label_en: "Shop", url: "/products" },
-    { type: "categories", label_bn: "ক্যাটেগরি", label_en: "Categories" },
-    { label_bn: "যোগাযোগ", label_en: "Contact", url: "/contact" },
-    { label_bn: "আমাদের সম্পর্কে", label_en: "About", url: "/about" },
-  ];
   const headerMenuItems = useMemo(() => {
+    const defaultMenuItems = [
+      { label_bn: "হোম", label_en: "Home", url: "/" },
+      { label_bn: "শপ", label_en: "Shop", url: "/products" },
+      { type: "categories", label_bn: "ক্যাটেগরি", label_en: "Categories" },
+      { label_bn: "যোগাযোগ", label_en: "Contact", url: "/contact" },
+      { label_bn: "আমাদের সম্পর্কে", label_en: "About", url: "/about" },
+    ];
     const raw = getSetting("header_menu_items", "");
     if (!raw) return defaultMenuItems;
     try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
         // Auto-inject categories item if missing
-        if (!parsed.some((it: any) => it?.type === "categories")) {
+        if (!parsed.some((it) => it?.type === "categories")) {
           const insertAt = Math.min(2, parsed.length);
           return [
             ...parsed.slice(0, insertAt),
@@ -122,7 +122,7 @@ const Header = () => {
         }
         return parsed;
       }
-    } catch {}
+    } catch { /* Optional browser feature unavailable. */ }
     return defaultMenuItems;
   }, [getSetting]);
 
@@ -224,7 +224,7 @@ const Header = () => {
 
               {/* Center Nav - Desktop */}
               <nav className="hidden lg:flex flex-1 items-center justify-center gap-7">
-                {headerMenuItems.map((item: any, idx: number) => {
+                {headerMenuItems.map((item, idx: number) => {
                   if (item?.type === "categories") {
                     return (
                       <div key={idx} className="relative group">

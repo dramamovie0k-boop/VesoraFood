@@ -95,7 +95,7 @@ export const useSalesPage = (identifier: string, field: "slug" | "id" = "slug") 
         // Spec section defaults
         show_spec_section: data.show_spec_section ?? false,
         spec_section_heading: data.spec_section_heading ?? 'টেকনিক্যাল স্পেসিফিকেশন',
-        template_styles: (data as any).template_styles ?? {},
+        template_styles: data.template_styles ?? {},
       };
       return result as SalesPage;
     },
@@ -110,7 +110,7 @@ export const useCreateSalesPage = () => {
     mutationFn: async (salesPage: Omit<Partial<SalesPage>, 'products'>) => {
       const { data, error } = await api
         .from("sales_pages")
-        .insert(salesPage as any)
+        .insert(salesPage)
         .select()
         .single();
 
@@ -121,7 +121,7 @@ export const useCreateSalesPage = () => {
       queryClient.invalidateQueries({ queryKey: ["sales-pages"] });
       toast.success("সেলস পেজ তৈরি হয়েছে!");
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || "সেলস পেজ তৈরি করতে সমস্যা হয়েছে");
     },
   });
@@ -133,7 +133,7 @@ export const useUpdateSalesPage = () => {
   return useMutation({
     mutationFn: async ({ id, ...updates }: Partial<SalesPage> & { id: string }) => {
       // Remove products from updates as it's a joined field
-      const { products, ...cleanUpdates } = updates as any;
+      const { products, ...cleanUpdates } = updates;
       const { data, error } = await api
         .from("sales_pages")
         .update(cleanUpdates)
@@ -150,7 +150,7 @@ export const useUpdateSalesPage = () => {
       queryClient.invalidateQueries({ queryKey: ["home-sales-pages-grid"] });
       toast.success("সেলস পেজ আপডেট হয়েছে!");
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || "আপডেট করতে সমস্যা হয়েছে");
     },
   });
@@ -174,7 +174,7 @@ export const useDeleteSalesPage = () => {
       queryClient.invalidateQueries({ queryKey: ["home-sales-pages-grid"] });
       toast.success("সেলস পেজ ডিলিট হয়েছে!");
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast.error(error.message || "ডিলিট করতে সমস্যা হয়েছে");
     },
   });

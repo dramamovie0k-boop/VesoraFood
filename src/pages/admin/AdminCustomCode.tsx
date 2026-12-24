@@ -62,7 +62,7 @@ const AdminCustomCode = () => {
       await upsertSetting("footer_code", footerCode);
       toast.success("কোড সেভ হয়েছে");
       queryClient.invalidateQueries({ queryKey: ["siteSettings"] });
-    } catch (error: any) {
+    } catch (error) {
       toast.error(error.message || "সেভ করতে সমস্যা হয়েছে");
     } finally {
       setSaving(false);

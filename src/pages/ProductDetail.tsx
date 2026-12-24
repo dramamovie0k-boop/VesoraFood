@@ -411,7 +411,7 @@ const ProductDetail = () => {
         </section>}
 
         {/* Customer Review Images - bottom of product page, above footer */}
-        {enabled('product_reviews_enabled') && (product as any).review_images && (product as any).review_images.length > 0 && (
+        {enabled('product_reviews_enabled') && product.review_images && product.review_images.length > 0 && (
           <section className="py-8 md:py-10">
             <div className="container">
               <div className="flex flex-row items-center justify-between mb-5 gap-3 flex-wrap">
@@ -442,7 +442,7 @@ const ProductDetail = () => {
               </div>
               <Carousel opts={{ align: "start", loop: false }} className="relative">
                 <CarouselContent className="-ml-2 md:-ml-4">
-                  {((product as any).review_images as string[]).map((url, idx) => (
+                  {(product.review_images as string[]).map((url, idx) => (
                     <CarouselItem
                       key={idx}
                       className="pl-2 md:pl-4 basis-1/2 sm:basis-[45%] md:basis-1/3 lg:basis-1/4"

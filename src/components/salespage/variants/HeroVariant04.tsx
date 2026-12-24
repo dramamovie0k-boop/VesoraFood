@@ -7,7 +7,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
  
  interface HeroVariantProps {
    page: SalesPage;
-   colors: any;
+   colors: Record<string, string>;
    onOrderClick: () => void;
  }
  

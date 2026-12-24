@@ -9,6 +9,37 @@ export async function rpc(env:Env,request:Request,name:string,input:Row,user:Ide
     if(input._user_id===user.id)return user.roles.includes(String(input._role));
     return !!await env.DB.prepare('SELECT id FROM user_roles WHERE user_id=? AND role=?').bind(String(input._user_id),String(input._role)).first();
   }
+  if (name === 'edit_order') {
+    assert(staff(user),'Staff only',403);
+    const id = String(input.id);
+    const order = await env.DB.prepare('SELECT coupon_discount FROM orders WHERE id=?').bind(id).first<Row>();
+    assert(order,'Order unavailable',404);
+    const phone = phoneNumber(input.customer_phone);
+    const shipping = Number(input.shipping_cost);
+    const items = input.items as Row[];
+    assert(/^01[3-9]\d{8}$/.test(phone) && Number.isFinite(shipping) && shipping >= 0);
+    assert(Array.isArray(items) && items.length > 0 && items.length <= 30);
+    let subtotal = 0;
+    const lines = items.map(item => {
+      const price = Number(item.product_price), quantity = Number(item.quantity);
+      assert(Number.isFinite(price) && price >= 0 && Number.isInteger(quantity) && quantity > 0 && quantity <= 1000);
+      assert(typeof item.product_name === 'string' && item.product_name.trim());
+      subtotal += price * quantity;
+      return insertStatement(env,'order_items',{
+        order_id:id, product_id:item.product_id || null, variation_id:item.variation_id || null,
+        variation_name:item.variation_name || null, product_name:item.product_name, product_price:price, quantity
+      });
+    });
+    const total = Math.max(0, subtotal - Number(order.coupon_discount || 0)) + shipping;
+    await env.DB.batch([
+      env.DB.prepare('UPDATE orders SET customer_name=?,customer_phone=?,customer_address=?,customer_city=?,shipping_cost=?,notes=?,total_amount=? WHERE id=?')
+        .bind(input.customer_name,phone,input.customer_address,input.customer_city,shipping,input.notes || '',total,id),
+      env.DB.prepare('DELETE FROM order_items WHERE order_id=?').bind(id),
+      ...lines,
+      insertStatement(env,'order_logs',{order_id:id,action:'order_edited',performed_by:user?.id,notes:'অর্ডার এডিট করা হয়েছে'}),
+    ]);
+    return {success:true};
+  }
   if (name === 'adjust_stock') {
     assert(admin(user), 'Administrator access required', 403);
     const productId = String(input.product_id ?? '');
@@ -84,14 +115,14 @@ export async function rpc(env:Env,request:Request,name:string,input:Row,user:Ide
   if(name==='spin'){
     await rateLimit(env,'spin-ip:'+ipAddress(request),20,86400);
     const phone=phoneNumber(input.phone);assert(/^01[3-9]\d{8}$/.test(phone));
-    await rateLimit(env,'spin-phone:'+phone,1,86400);
     const cfg=await settings(env);assert(cfg.spin_enabled==='true','Spin offers are disabled',409);
     const offers=(await env.DB.prepare('SELECT * FROM spin_offers WHERE is_active=1 ORDER BY sort_order,id').all<Row>()).results;
     const total=offers.reduce((sum,r)=>sum+Math.max(0,Number(r.probability)||0),0);assert(offers.length&&total>0,'No spin offers available',409);
+    const customer=String(input.name||'').trim();assert(customer.length>=1&&customer.length<=100);
+    await rateLimit(env,'spin-phone:'+phone,1,86400);
     let choice=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*total,offer=offers[offers.length-1];
     for(const item of offers){choice-=Math.max(0,Number(item.probability)||0);if(choice<0){offer=item;break;}}
     const code='SPN-'+randomToken().slice(0,16).toUpperCase();
-    const customer=String(input.name||'').trim();assert(customer.length>=1&&customer.length<=100);
     await insertStatement(env,'spin_entries',{coupon_code:code,customer_name:customer,customer_phone:phone,offer_id:offer.id,offer_text:offer.offer_text,discount_type:offer.discount_type,discount_value:offer.discount_value}).run();
     return {offer,coupon_code:code};
   }
