@@ -43,7 +43,7 @@ const categoryColors: Record<string, string> = {
 
 type HeaderSettings = (key: string, fallback?: string) => string;
 
-const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
+const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSettings; previewPart?: HeaderPart }) => {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const menuTriggerRef = useRef<HTMLElement | null>(null);
@@ -71,7 +71,9 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
   const siteName = getSetting("site_name", "GadgetBD");
   const siteTagline = getSetting("site_tagline", "প্রিমিয়াম গ্যাজেট শপ");
   const siteLogo = getSetting("site_logo_text", "G");
-  const siteLogoUrl = customization.mobile.logo?.imageUrl || getSetting("site_logo_url", "");
+  const deviceLogo = (device: 'mobile' | 'desktop') => customization[device].logo?.textLogo
+    ? '' : customization[device].logo?.imageUrl || getSetting("site_logo_url", "");
+  const siteLogoUrl = deviceLogo('mobile');
   const contactPhone = getSetting("footer_phone", "০১৭XX-XXXXXX");
   const contactEmail = getSetting("footer_email", "support@gadgetbd.com");
   
@@ -149,9 +151,9 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-background shadow-lg">
+      <header data-store-header className="sticky top-0 z-50 bg-background shadow-lg">
         <style>{headerCustomizationCss(customization)}</style>
-        <DesktopHeader getSetting={getSetting} onMenuOpen={trigger => { menuTriggerRef.current = trigger; setMenuDevice('desktop'); setMobileMenuOpen(true); }} />
+        <DesktopHeader previewPart={previewPart} getSetting={getSetting} onMenuOpen={trigger => { menuTriggerRef.current = trigger; setMenuDevice('desktop'); setMobileMenuOpen(true); }} />
         {/* Top Bar (single static message, toggleable from header settings) */}
         {(topBarEnabled || customization.mobile.topbar?.visible === true) && topBarMessage && (
           <div 
@@ -207,7 +209,7 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
                 </button>
               </div>
               {/* Logo - center on mobile, left on desktop */}
-              <Link {...mobilePart('logo')} to="/" className="flex items-center shrink-0">
+              <Link {...mobilePart('logo')} to="/" className="flex min-w-0 max-w-[45%] items-center justify-center">
                 {siteLogoUrl ? (
                   <img 
                     src={imageVariant(siteLogoUrl, 384)}
@@ -217,10 +219,10 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
                   />
                 ) : (
                   <div 
-                    className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg border border-white/20"
+                    className="min-w-10 max-w-full px-1 truncate text-center h-10 leading-10 rounded-xl font-bold text-lg border border-white/20"
                     style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}
                   >
-                    {siteLogo}
+                    {mobileCopy('logo',siteLogo)}
                   </div>
                 )}
               </Link>
@@ -380,7 +382,7 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
                   onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                   <ShoppingCart className="h-5 w-5 opacity-90" />
-                  {cartCount > 0 && (
+                  {(cartCount > 0 || previewPart === 'badge') && (
                     <span
                       {...mobilePart('badge')}
                       className="absolute -top-1 -right-1 min-w-[18px] h-[18px] text-[10px] font-bold rounded-full flex items-center justify-center px-1"
@@ -389,7 +391,7 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
                         color: badgeTextColor || "#ffffff",
                       }}
                     >
-                      {cartCount}
+                      {cartCount || 1}
                     </span>
                   )}
                 </button>
@@ -400,7 +402,7 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
 
         {/* Mobile Inline Search Bar */}
         <AnimatePresence>
-          {isMobileSearchOpen && (
+          {(isMobileSearchOpen || (previewPart && ['searchInput','searchButton','searchClose'].includes(previewPart))) && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
@@ -443,6 +445,7 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
                   type="button"
                   onClick={() => setIsMobileSearchOpen(false)}
                   className="p-2 rounded-full hover:bg-muted text-muted-foreground"
+                  {...mobilePart('searchClose')}
                   aria-label="Close search"
                 >
                   <X className="h-5 w-5" />
@@ -479,9 +482,9 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center gap-3"
               >
-                {(customization[menuDevice].logo?.imageUrl || getSetting('site_logo_url')) ? (
+                {(deviceLogo(menuDevice)) ? (
                   <img
-                    src={imageVariant(customization[menuDevice].logo?.imageUrl || getSetting('site_logo_url'), 384)}
+                    src={imageVariant(deviceLogo(menuDevice), 384)}
                     alt={siteName}
                     style={{ height: `${logoSize}px` }}
                     className="w-auto object-contain"
@@ -489,7 +492,7 @@ const Header = ({ previewSettings }: { previewSettings?: HeaderSettings }) => {
                 ) : (
                   <>
                     <div className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg bg-white/15 border border-white/20">
-                      {siteLogo}
+                      {customization[menuDevice].logo?.text || siteLogo}
                     </div>
                     <div className="leading-tight">
                       <p className="font-bold text-base">{siteName}</p>

@@ -10,7 +10,8 @@ import { useStaffAccess } from '@/hooks/useStaffAccess';
 import { useWishlist } from '@/hooks/useWishlist';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 
-export default function DesktopHeader({ onMenuOpen, getSetting }: {
+export default function DesktopHeader({ onMenuOpen, getSetting, previewPart }: {
+  previewPart?: HeaderPart;
   onMenuOpen: (trigger: HTMLButtonElement) => void;
   getSetting: (key: string, fallback?: string) => string;
 }) {
@@ -26,7 +27,7 @@ export default function DesktopHeader({ onMenuOpen, getSetting }: {
   const [search, setSearch] = useState('');
   const bn = language !== 'en';
   const siteName = getSetting('site_name', 'বারিধারা');
-  const logo = theme.logo?.imageUrl || getSetting('site_logo_url');
+  const logo = theme.logo?.textLogo ? '' : theme.logo?.imageUrl || getSetting('site_logo_url');
   const messages = getSetting('topbar_messages', bn ? 'টাকা হাতে পেয়ে দেখে পরিশোধ করুন!' : 'Pay when your order arrives').split(/\n|\|/).map(x => x.trim()).filter(Boolean);
   const plain = (text: string) => text.replace(/<[^>]*>/g, '').trim();
   const dashboard = isAdmin || isModerator ? '/admin' : '/dashboard';
@@ -47,14 +48,14 @@ export default function DesktopHeader({ onMenuOpen, getSetting }: {
       <div data-header-row className="mx-auto flex h-[88px] max-w-[1440px] items-center gap-4 px-5 xl:gap-5">
         <button {...part('menu')} type="button" aria-label={bn ? 'ডেস্কটপ মেনু' : 'Desktop menu'} aria-haspopup="dialog" onClick={event => onMenuOpen(event.currentTarget)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f1f7f3] text-[#17492f] hover:bg-[#e3eee7]"><Menu className="h-5 w-5" /></button>
         <Link {...part('logo')} to="/" aria-label={siteName} className="flex min-w-0 max-w-[230px] shrink-0 items-center gap-3">
-          {logo ? <img src={imageVariant(logo, 384)} alt={siteName} className="h-12 w-auto max-w-[190px] object-contain" /> : <><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#07522f] to-[#188449] text-[#f6cf24] shadow-md"><Sun className="h-7 w-7" /></span><span className="min-w-0"><span {...part('brand')} className="block max-w-[160px] truncate text-[23px] font-bold leading-tight tracking-tight">{copy('brand',siteName)}<span className="text-[#dcae00]">.</span></span><span {...part('tagline')} className="block max-w-[160px] truncate text-xs font-medium text-[#26704a]">{copy('tagline',getSetting('site_tagline', bn ? 'বাংলা ফুড' : 'Bangla Food'))}</span></span></>}
+          {logo ? <img src={imageVariant(logo, 384)} alt={siteName} className="h-12 w-auto max-w-[190px] object-contain" /> : <><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#07522f] to-[#188449] text-[#f6cf24] shadow-md"><span className="max-w-full truncate">{theme.logo?.text?.trim() || <Sun className="h-7 w-7" />}</span></span><span className="min-w-0"><span {...part('brand')} className="block max-w-[160px] truncate text-[23px] font-bold leading-tight tracking-tight">{copy('brand',siteName)}<span className="text-[#dcae00]">.</span></span><span {...part('tagline')} className="block max-w-[160px] truncate text-xs font-medium text-[#26704a]">{copy('tagline',getSetting('site_tagline', bn ? 'বাংলা ফুড' : 'Bangla Food'))}</span></span></>}
         </Link>
         <form {...part('search')} role="search" aria-label={bn ? 'প্রোডাক্ট খুঁজুন' : 'Find products'} onSubmit={event => { event.preventDefault(); if (search.trim()) navigate(`/products?search=${encodeURIComponent(search.trim())}`); }} className="ml-1 flex min-w-0 flex-1 items-center rounded-full border border-[#cbd7cf] bg-[#f9fbfa] p-1 shadow-inner focus-within:ring-2 focus-within:ring-[#1b7745]/30">
           <input {...part('searchInput')} type="search" aria-label={bn ? 'প্রোডাক্টের নাম' : 'Product name'} placeholder={copy('searchInput',bn ? 'আপনার পছন্দের খাঁটি পণ্যটি খুঁজুন…' : 'Search your favourite products…')} value={search} onChange={event => setSearch(event.target.value)} className="h-10 w-full min-w-0 rounded-full bg-transparent px-4 text-sm text-[#173d2d] outline-none placeholder:text-[#98a49d]" />
           <button {...part('searchButton')} type="submit" className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#073d29] px-5 text-sm font-semibold text-white hover:bg-[#145a3b]"><Search className="h-4 w-4" /><span>{copy('searchButton',bn ? 'খুঁজুন' : 'Search')}</span></button>
         </form>
         <div className="flex shrink-0 items-center gap-3">
-          <Link {...part('wishlist')} to="/wishlist" aria-label={t('header.wishlist')} className={iconClass}><Heart className="h-5 w-5" />{wishlistItems.length > 0 && <span {...part('badge')} className="absolute -right-0.5 -top-1 rounded-full bg-[#178344] px-1.5 text-[10px] font-bold text-white">{wishlistItems.length.toLocaleString(locale)}</span>}</Link>
+          <Link {...part('wishlist')} to="/wishlist" aria-label={t('header.wishlist')} className={iconClass}><Heart className="h-5 w-5" />{(wishlistItems.length > 0 || previewPart === 'wishlistBadge') && <span {...part(theme.wishlistBadge || previewPart === 'wishlistBadge' ? 'wishlistBadge' : 'badge')} className="absolute -right-0.5 -top-1 rounded-full bg-[#178344] px-1.5 text-[10px] font-bold text-white">{(wishlistItems.length || 1).toLocaleString(locale)}</span>}</Link>
           <DropdownMenu>
             <DropdownMenuTrigger asChild><button {...part('account')} type="button" aria-label={t('header.account')} className={iconClass}><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f0f7f2]"><User className="h-4 w-4" /></span></button></DropdownMenuTrigger>
             <DropdownMenuContent {...part('dropdown')} align="end" className="w-52">

@@ -636,6 +636,12 @@ const AdminSettings = () => {
     }
   };
 
+  const headerPreviewSettings = (key: string, fallback = "") => {
+    const field = key as keyof AllSettings;
+    if (!(key in savedSettings.current) && settings[field] === defaultSettings[field]) return fallback;
+    return settings[field] || fallback;
+  };
+
   const handleSaveSettings = async () => {
     if (!settingsReady.current) { toast.error("সেটিংস লোড হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।"); return; }
     if (activeTab === "tracking") {
@@ -1217,14 +1223,9 @@ const AdminSettings = () => {
             {/* Tracking Settings Tab */}
             <TabsContent value="header">
               <div className="space-y-6">
-                <HeaderComponentCustomizer value={settings.header_customization} onChange={header_customization => setSettings(prev => ({ ...prev, header_customization }))} />
+                <HeaderComponentCustomizer previewSettings={headerPreviewSettings} value={settings.header_customization} onChange={header_customization => setSettings(prev => ({ ...prev, header_customization }))} />
                 <HeaderCustomizer
-                  previewSettings={(key, fallback = "") => {
-                    const field = key as keyof AllSettings;
-                    // Unconfigured fields use the storefront fallback until edited.
-                    if (!(key in savedSettings.current) && settings[field] === defaultSettings[field]) return fallback;
-                    return settings[field] || fallback;
-                  }}
+                  previewSettings={headerPreviewSettings}
                   headerBgColor={settings.header_bg_color || ""}
                   headerTextColor={settings.header_text_color || ""}
                   topbarBgColor={settings.topbar_bg_color || ""}

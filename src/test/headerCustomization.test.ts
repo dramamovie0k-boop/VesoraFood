@@ -29,4 +29,24 @@ describe('independent header customization', () => {
     expect(headerCustomizationCss(c)).not.toContain('position');
     expect(headerCustomizationCss(c)).toContain('[data-header-row]{height:80px');
   });
+  it('scopes shadows, logo mode and hover colors to their device', () => {
+    const config = parseHeaderCustomization(JSON.stringify({
+      desktop: { header: { shadow: 'strong', shadowColor: '#aa2211' }, logo: { textLogo: true } },
+      mobile: { header: { shadow: 'none' }, menu: { hoverIconColor: '#112233' } },
+    }));
+    expect(config.desktop.logo?.textLogo).toBe(true);
+    expect(config.mobile.logo).toBeUndefined();
+    const [desktop, mobile] = headerCustomizationCss(config).split('@media (max-width:1023px)');
+    expect(desktop).toContain('box-shadow:0 8px 20px #aa221159');
+    expect(desktop).not.toContain('#112233');
+    expect(mobile).toContain('box-shadow:none');
+    expect(mobile).toContain(':hover :where(svg){color:#112233');
+    expect(mobile).not.toContain('#aa2211');
+  });
+  it('rejects unknown shadow levels and unsafe colors', () => {
+    const config = parseHeaderCustomization(JSON.stringify({
+      mobile: { menu: { shadow: 'custom', shadowColor: 'red;}body{', hoverIconColor: 'url(x)' } },
+    }));
+    expect(config.mobile.menu ?? {}).toEqual({});
+  });
 });
