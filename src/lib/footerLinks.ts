@@ -1,16 +1,16 @@
 export interface FooterLink { id: string; label: string; url: string }
 
 export const defaultQuickLinks: FooterLink[] = [
-  { id: '1', label: 'Home', url: '/' },
-  { id: '2', label: 'All Products', url: '/products' },
-  { id: '3', label: 'About Us', url: '/about' },
-  { id: '4', label: 'Contact', url: '/contact' },
+  { id: '1', label: 'হোম', url: '/' },
+  { id: '2', label: 'সব পণ্য', url: '/products' },
+  { id: '3', label: 'আমাদের সম্পর্কে', url: '/page/about' },
+  { id: '4', label: 'যোগাযোগ', url: '/page/contact' },
 ];
 export const defaultCustomerServiceLinks: FooterLink[] = [
-  { id: '1', label: 'Delivery Rules', url: '/delivery-rules' },
-  { id: '2', label: 'Return Policy', url: '/return-policy' },
-  { id: '3', label: 'Refund Policy', url: '/refund-policy' },
-  { id: '4', label: 'Terms & Conditions', url: '/terms' },
+  { id: '1', label: 'ডেলিভারি নির্দেশনা', url: '/page/delivery-rules' },
+  { id: '2', label: 'রিটার্ন পলিসি', url: '/page/return-policy' },
+  { id: '3', label: 'রিফান্ড পলিসি', url: '/page/refund-policy' },
+  { id: '4', label: 'শর্তাবলি', url: '/page/terms' },
 ];
 export function parseFooterLinks(value: string, fallback: FooterLink[]): FooterLink[] {
   try {

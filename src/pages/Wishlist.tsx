@@ -85,7 +85,7 @@ const Wishlist = () => {
                   <div key={product.id} className="bg-card rounded-xl border border-border overflow-hidden shadow-sm">
                     <Link to={`/product/${product.slug}`} className="block">
                       <div className="aspect-square overflow-hidden bg-secondary/50">
-                        {product.image_url?.startsWith("http") ? (
+                        {(product.image_url?.startsWith("http") || product.image_url?.startsWith("/")) ? (
                           <img
                             src={product.image_url}
                             alt={displayName}

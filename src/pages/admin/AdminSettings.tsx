@@ -301,7 +301,7 @@ const defaultSettings: AllSettings = {
   default_shipping_outside_dhaka: "120",
   site_mode: "landing",
   header_customization: "{}",
-  site_name: "সাজিব",
+  site_name: "Vesora Food",
   site_tagline: "এন্টারপ্রাইজ",
   browser_tab_title: "",
   site_favicon_url: "",
@@ -330,7 +330,7 @@ const defaultSettings: AllSettings = {
   social_tiktok: "#",
   newsletter_title: "নিউজলেটার সাবস্ক্রাইব করুন",
   newsletter_subtitle: "সেরা অফার ও নতুন প্রোডাক্টের আপডেট পান",
-  copyright_text: "© 2024 সাজিব এন্টারপ্রাইজ। সর্বস্বত্ব সংরক্ষিত।",
+  copyright_text: "© 2026 Vesora Food। সর্বস্বত্ব সংরক্ষিত।",
   // Header Colors
   header_bg_color: "#ffffff",
   header_text_color: "#111827",
@@ -1008,7 +1008,7 @@ const AdminSettings = () => {
                           id="site_name"
                           value={settings.site_name || ""}
                           onChange={(e) => setSettings({ ...settings, site_name: e.target.value })}
-                          placeholder="সাজিব"
+                          placeholder="Vesora Food"
                         />
                       </div>
                       <div className="space-y-2">
@@ -1213,7 +1213,7 @@ const AdminSettings = () => {
                       id="copyright_text"
                       value={settings.copyright_text || ""}
                       onChange={(e) => setSettings({ ...settings, copyright_text: e.target.value })}
-                      placeholder="© 2024 সাজিব এন্টারপ্রাইজ। সর্বস্বত্ব সংরক্ষিত।"
+                      placeholder="© 2026 Vesora Food। সর্বস্বত্ব সংরক্ষিত।"
                     />
                   </div>
                 </CardContent>

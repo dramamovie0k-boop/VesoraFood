@@ -26,7 +26,7 @@ export default function DesktopHeader({ onMenuOpen, getSetting, previewPart }: {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const bn = language !== 'en';
-  const siteName = getSetting('site_name', 'বারিধারা');
+  const siteName = getSetting('site_name', 'Vesora Food');
   const logo = theme.logo?.textLogo ? '' : theme.logo?.imageUrl || getSetting('site_logo_url');
   const messages = getSetting('topbar_messages', bn ? 'টাকা হাতে পেয়ে দেখে পরিশোধ করুন!' : 'Pay when your order arrives').split(/\n|\|/).map(x => x.trim()).filter(Boolean);
   const plain = (text: string) => text.replace(/<[^>]*>/g, '').trim();

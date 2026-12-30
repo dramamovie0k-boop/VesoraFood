@@ -12,6 +12,8 @@ import ProductCard from "@/components/home/ProductCard";
 import { useProducts, useCategories } from "@/hooks/useProducts";
 import { useLanguage } from "@/contexts/LanguageContext";
 
+const normalizeSearch = (value: string) => value.normalize("NFC").replace(/[\u200c\u200d]/g, "").toLowerCase().trim();
+
 const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const categorySlug = searchParams.get("category") || undefined;
@@ -41,10 +43,11 @@ const Products = () => {
   useEffect(() => {
     let result = [...products];
     if (searchQuery) {
+      const term = normalizeSearch(searchQuery);
       result = result.filter(
         (p) =>
-          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.name_bn.includes(searchQuery)
+          normalizeSearch(p.name).includes(term) ||
+          normalizeSearch(p.name_bn).includes(term)
       );
     }
     const selectedRange = PRICE_RANGES.find(r => r.id === priceRange);

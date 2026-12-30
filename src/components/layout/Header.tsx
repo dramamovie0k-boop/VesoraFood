@@ -68,8 +68,8 @@ const Header = ({ previewSettings, previewPart }: { previewSettings?: HeaderSett
   const mobileCopy = (name: HeaderPart, fallback: string) => customization.mobile[name]?.text?.trim() || fallback;
   
 
-  const siteName = getSetting("site_name", "GadgetBD");
-  const siteTagline = getSetting("site_tagline", "প্রিমিয়াম গ্যাজেট শপ");
+  const siteName = getSetting("site_name", "Vesora Food");
+  const siteTagline = getSetting("site_tagline", "ভেষজ ও প্রাকৃতিক খাবার");
   const siteLogo = getSetting("site_logo_text", "G");
   const deviceLogo = (device: 'mobile' | 'desktop') => customization[device].logo?.textLogo
     ? '' : customization[device].logo?.imageUrl || getSetting("site_logo_url", "");

@@ -15,6 +15,6 @@ export function socialMetadata(settings: Record<string, string>, requestUrl: str
       }
     } catch { /* Ignore invalid saved image URLs. */ }
   }
-  const name = settings.site_name?.trim() || 'Baridhara';
+  const name = settings.site_name?.trim() || 'Vesora Food';
   return { name, title: settings.og_title?.trim() || name, description: settings.og_description?.trim() || `${name} - Online Shop`, image, url: page.href };
 }

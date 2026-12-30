@@ -23,7 +23,7 @@ const DynamicTitle = () => {
   const favicon = getSetting("site_favicon_url", "");
   const faviconVersion = settings.find(setting => setting.setting_key === "site_favicon_url")?.updated_at || "";
   useEffect(() => { updateFavicon(favicon, faviconVersion); }, [favicon, faviconVersion]);
-  const tabTitle = getSetting("site_name", "Baridhara").trim() || "Baridhara";
+  const tabTitle = getSetting("site_name", "Vesora Food").trim() || "Vesora Food";
   const ogTitle = getSetting("og_title", "");
   const ogDescription = getSetting("og_description", "");
   const meta = socialMetadata(Object.fromEntries(settings.map(s => [s.setting_key, s.setting_value || ""])), window.location.href);

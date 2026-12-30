@@ -130,7 +130,7 @@ const ProductCard = memo(({ product, priority = false }: ProductCardProps) => {
       {/* Image */}
       <Link to={`/product/${product.slug}`} className="block">
         <div className="relative aspect-[3/4] overflow-hidden bg-secondary/50">
-          {product.image_url?.startsWith('http') ? (
+          {(product.image_url?.startsWith('http') || product.image_url?.startsWith('/')) ? (
             <img 
               src={imageVariant(product.image_url,384)}
               srcSet={imageSrcSet(product.image_url)}
