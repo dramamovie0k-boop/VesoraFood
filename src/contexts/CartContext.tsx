@@ -193,12 +193,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
     setCartItems((prev) => {
       const newItems = prev.map((item) => {
+        const capped = item.product.stock > 0 ? Math.min(quantity, item.product.stock) : quantity;
         if (itemKey) {
-          return cartItemKey(item) === itemKey ? { ...item, quantity } : item;
+          return cartItemKey(item) === itemKey ? { ...item, quantity: capped } : item;
         }
-        return item.product.id === productId && 
+        return item.product.id === productId &&
           (variationId ? item.variation?.id === variationId : !item.variation && !item.variations?.length)
-          ? { ...item, quantity } 
+          ? { ...item, quantity: capped }
           : item;
       });
 
@@ -214,7 +215,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const clearCart = () => {
     setCartItems([]);
-    // Signed-in carts are removed in the same D1 batch as checkout.
+    if (user) syncToDatabase([]);
     if (!user) {
       try { localStorage.removeItem("cart"); }
       catch { /* Browser storage may be unavailable. */ }

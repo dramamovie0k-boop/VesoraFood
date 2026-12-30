@@ -9,3 +9,5 @@ Disallow: /api/auth/
 Disallow: /api/checkout
 Disallow: /api/rpc/
 Disallow: /api/functions/
+
+Sitemap: https://vesorafood.pages.dev/sitemap.xml

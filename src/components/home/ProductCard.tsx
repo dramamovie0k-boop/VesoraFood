@@ -117,6 +117,7 @@ const ProductCard = memo(({ product, priority = false }: ProductCardProps) => {
         variant="ghost"
         size="icon"
         onClick={handleWishlistClick}
+        aria-label={isWishlisted ? "উইশলিস্ট থেকে সরান" : "উইশলিস্টে যোগ করুন"}
         className={cn(
           "absolute top-2 right-2 z-10 h-7 w-7 backdrop-blur-sm transition-all",
           isWishlisted 

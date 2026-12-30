@@ -25,7 +25,8 @@ const Products = () => {
     if (term && lastSearch.current !== term) trackStandardEvent("Search", { search_string: term });
     lastSearch.current = term;
   }, [searchQuery, trackStandardEvent]);
-  const { data: products = [], isLoading } = useProducts({ categorySlug, compact: true });
+  const featuredOnly = searchParams.get("featured") === "true";
+  const { data: products = [], isLoading, isError, refetch } = useProducts({ categorySlug, compact: true, featured: featuredOnly || undefined });
   const { data: categories = [] } = useCategories();
   const { t, language } = useLanguage();
 
@@ -217,7 +218,12 @@ const Products = () => {
                   </div>
                 )}
 
-                {isLoading ? (
+                {isError ? (
+                  <div className="text-center py-12 bg-card rounded-lg border border-border">
+                    <p className="text-xl text-muted-foreground mb-4">প্রোডাক্ট লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>
+                    <Button variant="outline" onClick={() => refetch()}>আবার চেষ্টা করুন</Button>
+                  </div>
+                ) : isLoading ? (
                   <div className="flex justify-center py-12">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   </div>

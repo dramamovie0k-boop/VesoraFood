@@ -965,9 +965,9 @@ const Checkout = () => {
                       <Wallet className="h-3.5 w-3.5 flex-shrink-0" />
                       {t('checkout.cod')}
                     </button>
-                    <button
+                    {(bkashNumber || nagadNumber || rocketNumber) && (<button
                       type="button"
-                      onClick={() => setFormData(prev => ({ ...prev, paymentMethod: "online" }))}
+                      onClick={() => setFormData(prev => ({ ...prev, paymentMethod: bkashNumber ? "bkash" : nagadNumber ? "nagad" : "rocket" }))}
                       className="py-3 px-4 rounded-xl text-[11.5px] font-semibold transition-all duration-200 border-2 flex items-center justify-center gap-2 whitespace-nowrap"
                       style={["online","bkash","nagad","rocket"].includes(formData.paymentMethod) ? {
                         background: `linear-gradient(135deg, ${cOptActFrom}, ${cOptActTo})`,
@@ -978,7 +978,7 @@ const Checkout = () => {
                     >
                       <CreditCard className="h-3.5 w-3.5 flex-shrink-0" />
                       <span>অনলাইন পেমেন্ট</span>
-                    </button>
+                    </button>)}
                   </div>
 
                   {/* Online Payment Sub-options */}
@@ -989,7 +989,7 @@ const Checkout = () => {
                           { value: "bkash", label: "বিকাশ", color: "#E2136E", number: bkashNumber },
                           { value: "nagad", label: "নগদ", color: "#EB6F26", number: nagadNumber },
                           { value: "rocket", label: "রকেট", color: "#8C3494", number: rocketNumber },
-                        ].map((m) => {
+                        ].filter((m) => m.number).map((m) => {
                           const active = formData.paymentMethod === m.value;
                           return (
                             <button

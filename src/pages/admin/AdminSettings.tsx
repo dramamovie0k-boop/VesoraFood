@@ -1104,7 +1104,7 @@ const AdminSettings = () => {
                           id="footer_phone"
                           value={settings.footer_phone || ""}
                           onChange={(e) => { const v = e.target.value; setSettings({ ...settings, footer_phone: v, footer_whatsapp_number: v, whatsapp_number: v, topbar_phone: `হেল্পলাইন: ${v}`, bottom_nav_whatsapp_number: v, product_call_phone: v, product_whatsapp_phone: v }); }}
-                          placeholder="01700-000000"
+                          placeholder="01317142635"
                         />
                       </div>
                       <div className="space-y-2">

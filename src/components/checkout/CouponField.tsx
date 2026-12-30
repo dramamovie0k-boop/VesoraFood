@@ -120,6 +120,7 @@ const CouponField = ({ cartTotal, onApply, appliedCoupon, accentColor, labels }:
                   setError("");
                 }}
                  placeholder={labels?.placeholder ?? "কুপন কোড লিখুন"}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (code.trim() && !loading) handleApply(); } }}
                 className="h-11 bg-white border-2 border-slate-200 text-slate-800 placeholder:text-slate-400 text-base flex-1 rounded-lg px-3 focus:border-emerald-500"
               />
               <Button
