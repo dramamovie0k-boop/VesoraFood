@@ -314,13 +314,13 @@ const defaultSettings: AllSettings = {
   home_banner_image: "",
   home_banner_config: "",
   logo_size: "44",
-  topbar_phone: "হেল্পলাইন: 01700-000000",
+  topbar_phone: "হেল্পলাইন: 01317142635",
   topbar_delivery: "সারা বাংলাদেশে হোম ডেলিভারি",
   topbar_original: "100% অরিজিনাল প্রোডাক্ট",
   topbar_support: "24/7 কাস্টমার সাপোর্ট",
   topbar_enabled: "1",
   topbar_messages: "👉 টাকা হাতে পেয়ে দেখে টাকা দিন|🏆 ১০০% কোয়ালিটি পণ্য|🔁 ৭ দিনের রিটার্ন/এক্সচেঞ্জ|🚚 হোম ডেলিভারি সারা বাংলাদেশে",
-  footer_phone: "01700-000000",
+  footer_phone: "01317142635",
   footer_email: "info@example.com",
   footer_address: "ঢাকা, বাংলাদেশ",
   footer_description: "বাংলাদেশের সেরা অনলাইন শপিং প্ল্যাটফর্ম। সেরা দামে সেরা প্রোডাক্ট।",
@@ -1103,7 +1103,7 @@ const AdminSettings = () => {
                         <Input
                           id="footer_phone"
                           value={settings.footer_phone || ""}
-                          onChange={(e) => setSettings({ ...settings, footer_phone: e.target.value })}
+                          onChange={(e) => { const v = e.target.value; setSettings({ ...settings, footer_phone: v, footer_whatsapp_number: v, whatsapp_number: v, topbar_phone: `হেল্পলাইন: ${v}`, bottom_nav_whatsapp_number: v, product_call_phone: v, product_whatsapp_phone: v }); }}
                           placeholder="01700-000000"
                         />
                       </div>

@@ -14,7 +14,7 @@ const Footer = () => {
   const value = (key: string, fallback = "") => settings.find(s => s.setting_key === key)?.setting_value ?? fallback;
   const siteName = getSetting("site_name", "Vesora Food");
   const logoUrl = getSetting("site_logo_url");
-  const phone = value("footer_phone", "01700-000000");
+  const phone = value("footer_phone", "01317142635");
   const whatsapp = value("footer_whatsapp_number") || getSetting("whatsapp_number") || phone;
   const address = value("footer_address");
   const description = value("footer_description");

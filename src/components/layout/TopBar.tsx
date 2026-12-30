@@ -5,7 +5,7 @@ const TopBar = () => {
   const { getSetting } = useSiteSettings();
   
   const marqueeItems = [
-    { icon: Phone, text: getSetting("topbar_phone", "হেল্পলাইন: 01700-000000") },
+    { icon: Phone, text: `হেল্পলাইন: ${getSetting("footer_phone", "01317142635")}` },
     { icon: Truck, text: getSetting("topbar_delivery", "সারা বাংলাদেশে হোম ডেলিভারি") },
     { icon: Shield, text: getSetting("topbar_original", "100% অরিজিনাল প্রোডাক্ট") },
     { icon: Clock, text: getSetting("topbar_support", "24/7 কাস্টমার সাপোর্ট") },
