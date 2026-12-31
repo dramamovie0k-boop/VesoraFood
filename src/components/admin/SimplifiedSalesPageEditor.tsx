@@ -145,7 +145,7 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
     review_video_url: "",
    contact_headline: "যেকোনো প্রয়োজনে কল করুন",
    contact_subheadline: "ফোনে অর্ডার করতে কল করুন",
-   contact_phone: "01832-677000",
+   contact_phone: "01317142635",
    contact_phone_link: "tel:01832677000",
    contact_whatsapp: "01832677000",
    contact_whatsapp_text: "হোয়াটসঅ্যাপ মেসেজ",

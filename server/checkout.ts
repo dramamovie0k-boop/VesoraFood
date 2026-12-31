@@ -108,6 +108,7 @@ export async function checkout(env:Env, request:Request, input:Row, user:Identit
     for(const k of ['phone:'+phone,'ip:'+ipAddress(request)])statements.push(env.DB.prepare('INSERT INTO checkout_guards(key,order_id,expires_at) VALUES (?,?,?)').bind(await sha256(k),id,now()+minutes*60));
   }
   if(couponCode)statements.push(env.DB.prepare('INSERT INTO checkout_guards(key,order_id,expires_at) VALUES (?,?,?)').bind(await sha256('coupon:'+couponCode),id,2147483647));
+  if(method!=='cod')statements.push(env.DB.prepare('INSERT INTO checkout_guards(key,order_id,expires_at) VALUES (?,?,?)').bind(await sha256('trx:'+method+':'+String(input.transaction_id||'').trim().toUpperCase()),id,2147483647));
   statements.push(insertStatement(env,'orders',row),...lines.map(line=>insertStatement(env,'order_items',line)));
   if(!user)statements.push(env.DB.prepare('INSERT INTO guest_orders(order_id,owner_digest) VALUES (?,?)').bind(id,await sha256(guest)));
   if(couponCode)statements.push(env.DB.prepare('UPDATE spin_entries SET is_used=1,used_order_id=? WHERE coupon_code=? AND is_used=0').bind(id,couponCode));

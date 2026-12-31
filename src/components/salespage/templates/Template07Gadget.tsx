@@ -29,7 +29,7 @@ const CountdownTimer = ({
 
   useEffect(() => {
     const calculateTime = () => {
-      const end = endDate ? new Date(endDate).getTime() : Date.now() + 24 * 60 * 60 * 1000;
+      const end = endDate ? new Date(endDate).getTime() : Date.now();
       const diff = Math.max(0, end - Date.now());
       setTimeLeft({
         days: Math.floor(diff / (1000 * 60 * 60 * 24)),

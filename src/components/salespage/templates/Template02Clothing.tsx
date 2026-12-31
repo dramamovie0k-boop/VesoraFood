@@ -191,7 +191,7 @@ import { isTemplate02Design, template02Sections } from '@/lib/template02Designs'
  
    useEffect(() => {
      const calculateTime = () => {
-       const end = endDate ? new Date(endDate).getTime() : Date.now() + 24 * 60 * 60 * 1000;
+       const end = endDate ? new Date(endDate).getTime() : Date.now();
        const now = Date.now();
        const diff = Math.max(0, end - now);
  

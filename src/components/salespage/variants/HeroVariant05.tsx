@@ -93,11 +93,11 @@ const HeroVariant05 = ({ page, colors, onOrderClick }: HeroVariantProps) => {
         >
           <Phone className="w-5 h-5" style={{ color: colors.text }} />
           <a 
-            href={`tel:${page.contact_phone || '01629849154'}`}
+            href={`tel:${page.contact_phone || '01317142635'}`}
             className="text-xl font-bold hover:underline"
             style={{ color: colors.text }}
           >
-            {renderSalesText(page.contact_phone || '01629849154')}
+            {renderSalesText(page.contact_phone || '01317142635')}
           </a>
         </motion.div>
       </div>

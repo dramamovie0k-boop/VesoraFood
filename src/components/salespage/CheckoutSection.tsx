@@ -53,6 +53,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
     { key: "rocket", label: "রকেট", number: getSetting("payment_rocket_number", "") },
   ].filter((n) => n.number.trim());
   const [onlineProvider, setOnlineProvider] = useState("bkash");
+  const activeProvider = onlineNumbers.find((n) => n.key === onlineProvider) || onlineNumbers[0];
   const [senderNumber, setSenderNumber] = useState("");
   const [transactionId, setTransactionId] = useState("");
    const [selectedVariations, setSelectedVariations] = useState<ProductVariation[]>([]);
@@ -94,14 +95,15 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
   useEffect(() => {
     const saved = localStorage.getItem("checkoutFormData");
     if (saved) {
-      const parsed = JSON.parse(saved);
+      let parsed: Record<string, unknown> = {};
+      try { const raw = JSON.parse(saved); if (raw && typeof raw === "object" && !Array.isArray(raw)) parsed = raw; } catch { parsed = {}; }
       setFormData({
-        name: parsed.name || "",
-        phone: parsed.phone || "",
-        address: parsed.address || "",
-        city: parsed.city || "ঢাকার বাইরে",
-        thana: parsed.thana || "",
-        district: parsed.district || "",
+        name: typeof parsed.name === "string" ? parsed.name : "",
+        phone: typeof parsed.phone === "string" ? parsed.phone : "",
+        address: typeof parsed.address === "string" ? parsed.address : "",
+        city: parsed.city === "ঢাকার ভিতরে" ? "ঢাকার ভিতরে" : "ঢাকার বাইরে",
+        thana: typeof parsed.thana === "string" ? parsed.thana : "",
+        district: typeof parsed.district === "string" ? parsed.district : "",
         additionalInfo: "",
       });
     }
@@ -349,9 +351,9 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
           customer_city: formData.city,
           total_amount: total,
           shipping_cost: effectiveShipping,
-          payment_method: paymentMethod === "online" ? onlineProvider : paymentMethod,
+          payment_method: paymentMethod === "online" ? activeProvider?.key : paymentMethod,
           notes: [paymentMethod === "online"
-            ? `সেলস পেজ: ${page.title}\nঅনলাইন পেমেন্ট (${onlineNumbers.find((n) => n.key === onlineProvider)?.label || onlineProvider}) — প্রেরক: ${senderNumber.trim()}, TrxID: ${transactionId.trim()} — ভেরিফাই বাকি`
+            ? `সেলস পেজ: ${page.title}\nঅনলাইন পেমেন্ট (${activeProvider?.label || ""}) — প্রেরক: ${senderNumber.trim()}, TrxID: ${transactionId.trim()} — ভেরিফাই বাকি`
             : `সেলস পেজ: ${page.title}`, extraOrderData.note].filter(Boolean).join('\n'),
           order_source: "sales_page",
           coupon_code: appliedCoupon?.couponCode || null,
@@ -587,7 +589,8 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPaymentMethod("online")}
+                  onClick={() => onlineNumbers.length && setPaymentMethod("online")}
+                  disabled={onlineNumbers.length === 0}
                    data-selected={paymentMethod === "online"}
                   className={cn(
                      "checkout-payment-option py-2.5 px-3 rounded-lg text-sm font-medium transition-all duration-200 border flex items-center justify-center gap-1.5",
@@ -612,7 +615,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
                     <>
                        <p className="text-xs text-white/70">{renderSalesText(text("paymentInstruction", "নিচের যেকোনো নাম্বারে মোট"))} {renderSalesText(page.price_unit)}{renderSalesText(total)} {renderSalesText(text("paymentInstructionEnd", "Send Money করুন, তারপর তথ্য দিন:"))}</p>
                         {renderSalesText((() => {
-                          const active = onlineNumbers.find((n) => n.key === onlineProvider) || onlineNumbers[0];
+                          const active = activeProvider;
                           return (
                             <>
                               <div className="flex gap-1.5 rounded-lg p-1" style={{ background: 'rgba(255,255,255,0.06)' }}>

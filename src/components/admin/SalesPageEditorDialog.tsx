@@ -107,7 +107,7 @@ const defaultFormData = {
   // Contact
   contact_headline: "যেকোনো প্রয়োজনে বা সরাসরি",
   contact_subheadline: "ফোনে অর্ডার করতে কল করুন",
-  contact_phone: "01832-677000",
+  contact_phone: "01317142635",
   contact_phone_link: "tel:01832677000",
   contact_whatsapp: "01832677000",
   contact_whatsapp_text: "হোয়াটসঅ্যাপ মেসেজ",
@@ -825,7 +825,7 @@ const SalesPageEditorDialog = ({
                   <Input
                     value={formData.contact_phone}
                     onChange={(e) => setFormData((prev) => ({ ...prev, contact_phone: e.target.value }))}
-                    placeholder="01832-677000"
+                    placeholder="01317142635"
                   />
                 </div>
                 <div>
