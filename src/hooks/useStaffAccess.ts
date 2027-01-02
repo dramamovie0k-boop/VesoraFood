@@ -15,18 +15,17 @@ export const useStaffAccess = () => {
       const { data, error } = await api
         .from("user_roles")
         .select("role")
-        .eq("user_id", user.id)
-        .maybeSingle();
+        .eq("user_id", user.id);
 
       if (error) {
         console.error("Error fetching user role:", error);
         return null;
       }
 
-      // No role found - user is just a regular user
-      if (!data) return null;
-
-      return data.role as AppRole;
+      const roles = (data ?? []).map((r: { role: string }) => r.role);
+      if (roles.includes("admin")) return "admin" as AppRole;
+      if (roles.includes("moderator")) return "moderator" as AppRole;
+      return roles[0] as AppRole ?? null;
     },
     enabled: !!user,
   });
